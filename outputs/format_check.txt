@@ -1,0 +1,37 @@
+# Format check 2026-12-01T10:24:00Z
+
+## data/sample/kn_sample.txt
+file:          Unicode text, UTF-8 text
+BOM:           no
+CRLF lines:    0 of 26
+invalid UTF-8 lines: 0
+non-NFC lines: 0  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text
+wc -l -w -c:     26  162 3080
+
+## data/extracted/indiccorp2.txt
+file:          Unicode text, UTF-8 text, with very long lines (883)
+BOM:           no
+CRLF lines:    0 of 5525823
+invalid UTF-8 lines: 0
+non-NFC lines: 273593  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (883)
+wc -l -w -c:      5525823   72268612 1610612398
+
+## data/extracted/wiki.txt
+file:          Unicode text, UTF-8 text, with very long lines (805)
+BOM:           no
+CRLF lines:    0 of 444829
+invalid UTF-8 lines: 0
+non-NFC lines: 0  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (805)
+wc -l -w -c:      444829  16584273 383380831
+
+## data/final/corpus_v0.txt
+file:          Unicode text, UTF-8 text, with very long lines (805)
+BOM:           no
+CRLF lines:    0 of 5970653
+invalid UTF-8 lines: 0
+non-NFC lines: 273593  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (805)
+wc -l -w -c:      5970653   88852885 1993993230

@@ -1,0 +1,3 @@
+source,file,url,downloaded_on,licence,bytes,sha256
+indiccorp2,data/raw/indiccorp2/kn.first1536MB.txt,https://huggingface.co/datasets/ai4bharat/IndicCorpV2/resolve/main/data/kn.txt,2026-12-01,CC0 1.0,1610612632,01aa389dfdce215eae38db55e48977d4575f0b7976416ba350ebfa53c33c5b06
+wiki,data/raw/wiki/knwiki-latest-pages-articles.xml.bz2,https://dumps.wikimedia.org/knwiki/latest/knwiki-latest-pages-articles.xml.bz2,2026-12-01,CC BY-SA 4.0,116143864,a49f1c743cc9c07a0bd38c0a96e6e15ee6d4c6a08100f46db834ef1aed8e749c

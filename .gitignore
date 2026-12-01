@@ -1,0 +1,11 @@
+data/raw/
+data/extracted/
+data/interim/
+data/clean/
+data/final/
+models/
+outputs/logs/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

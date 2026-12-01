@@ -1,0 +1,4 @@
+# One Kannada news article URL per line; lines starting with # are ignored.
+# Before adding a site, check its terms of use. The scraper honours robots.txt
+# and waits 1 s between requests (src/download/news.py).
+# Aim for 3-5 sites and a few hundred articles in total (PRD section 3).
