@@ -3,7 +3,7 @@ data/extracted/
 data/interim/
 data/clean/
 data/final/
-models/
+/models/
 outputs/logs/
 .venv/
 __pycache__/
