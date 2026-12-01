@@ -1,4 +1,4 @@
-# Format check 2026-12-01T10:24:00Z
+# Format check 2026-12-01T12:09:48Z
 
 ## data/sample/kn_sample.txt
 file:          Unicode text, UTF-8 text
@@ -18,6 +18,24 @@ non-NFC lines: 273593  (normalized later by cleaning rule 3; v0 stays raw)
 after:         Unicode text, UTF-8 text, with very long lines (883)
 wc -l -w -c:      5525823   72268612 1610612398
 
+## data/extracted/sangraha_u.txt
+file:          saved news, Unicode text, UTF-8 text, with very long lines (2820)
+BOM:           no
+CRLF lines:    0 of 1312384
+invalid UTF-8 lines: 0
+non-NFC lines: 0  (normalized later by cleaning rule 3; v0 stays raw)
+after:         saved news, Unicode text, UTF-8 text, with very long lines (2820)
+wc -l -w -c:     1312384  42629310 946887117
+
+## data/extracted/sangraha_v.txt
+file:          Unicode text, UTF-8 text, with very long lines (531)
+BOM:           no
+CRLF lines:    0 of 1653151
+invalid UTF-8 lines: 0
+non-NFC lines: 605  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (531)
+wc -l -w -c:     1653151  44667858 948877863
+
 ## data/extracted/wiki.txt
 file:          Unicode text, UTF-8 text, with very long lines (805)
 BOM:           no
@@ -30,8 +48,17 @@ wc -l -w -c:      444829  16584273 383380831
 ## data/final/corpus_v0.txt
 file:          Unicode text, UTF-8 text, with very long lines (805)
 BOM:           no
-CRLF lines:    0 of 5970653
+CRLF lines:    0 of 8936190
 invalid UTF-8 lines: 0
-non-NFC lines: 273593  (normalized later by cleaning rule 3; v0 stays raw)
+non-NFC lines: 274198  (normalized later by cleaning rule 3; v0 stays raw)
 after:         Unicode text, UTF-8 text, with very long lines (805)
-wc -l -w -c:      5970653   88852885 1993993230
+wc -l -w -c:      8936190  176150053 3889758212
+
+## data/final/corpus_v1.txt
+file:          Unicode text, UTF-8 text, with very long lines (805)
+BOM:           no
+CRLF lines:    0 of 8257846
+invalid UTF-8 lines: 0
+non-NFC lines: 0  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (805)
+wc -l -w -c:      8257846  166790809 3700808093

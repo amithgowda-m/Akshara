@@ -9,3 +9,4 @@ outputs/logs/
 __pycache__/
 *.pyc
 .pytest_cache/
+outputs/long_lines_*.txt

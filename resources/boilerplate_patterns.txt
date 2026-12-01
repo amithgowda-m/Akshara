@@ -1,0 +1,41 @@
+# One Python regex per line; a paragraph line matching any of them is dropped (cleaning rule 10).
+# Seeded from data/sample/kn_sample.txt; extended after reviewing outputs/boilerplate_candidates.tsv.
+# "Read also" / "read more" links
+^\s*ಇದನ್ನೂ\s+ಓದಿ
+^\s*ಇದನ್ನು\s+ಓದಿ
+^\s*ಇವುಗಳನ್ನೂ\s+ಓದಿ
+^\s*ಮತ್ತಷ್ಟು\s+ಓದಿ
+^\s*ಹೆಚ್ಚಿನ\s+ಸುದ್ದಿ
+# Copyright lines
+ಎಲ್ಲಾ\s+ಹಕ್ಕುಗಳನ್ನು\s+ಕಾಯ್ದಿರಿಸ
+ಸರ್ವ\s+ಹಕ್ಕುಗಳನ್ನು\s+ಕಾಯ್ದಿರಿಸ
+^\s*©
+(?i)\bcopyright\b
+# Navigation menus / lists: 4+ short items separated by | or ».
+# Items may only be split at | or », so matching is linear (an earlier version with \s* inside
+# the repeated group backtracked exponentially on a 79-item line and hung cleaning).
+^(?:[^|»]{1,25}[|»]){3,}[^|»]{1,25}$
+# --- from outputs/boilerplate_candidates.tsv (reviewed 2026-12-01; counts = documents) ---
+# Sangraha "related articles" teasers: "- Finance ...", "- 3 hrs ago ...", "- #Bengaluru..." (200-3,900 docs each)
+^-\s+(?:Education|Finance|Technology|News|Lifestyle|Movies|Automobiles|Sports|Travel|Health|Jobs|Business|Gadgets|Astrology|Videos)\b
+^-\s+\d+\s+(?:hrs?|mins?|days?|hours?|minutes?)\s+ago\b
+^-\s+#
+# Site and social widgets
+^\s*Don't Miss!?\s*$
+ಫೇಸ್ಬುಕ್\s+ಪುಟವನ್ನು\s*ಫಾಲೋ\s+ಮಾಡಿ
+^\s*ಹೈಲೈಟ್ಸ್\s*[ಃ:]\s*$
+ನಿಮಗೆ\s+ಆಪ್ತವೇ
+^\s*ಹೊಸದಿಗಂತ\s+ಡಿಜಿಟಲ್\s+ಡೆಸ್ಕ್
+^\s*Oneindia\s+ಬ್ರೇಕಿಂಗ್\s+ನ್ಯೂಸ್
+ವೆಬ್ಸೈಟ್\s*ನ್ನು\s+ನೀವು\s+IE11
+^\s*ಈ\s+ಕ್ಷಣ\s*:\s*$
+^\s*\((?:ದಟ್ಸ್\s+ಕನ್ನಡ|ಇನ್ಫೋ)\s+ವಾರ್ತೆ\)\s*$
+^\s*masthmagaa\.?\s*com
+(?i)^\s*(?:search for|share this|like this|lost your password\??|welcome back!?|english translation)\s*:?\s*$
+(?i)save my name, email, and website
+(?i)help us delete comments
+(?i)a password will be e-mailed
+(?i)get real time updates
+(?i)all rights reserved
+# Wiki section-heading residue
+^\s*=+[^=]+=+\s*$

@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ORDER = ["wiki", "indiccorp2", "sangraha_v", "sangraha_u", "indiccorp1", "news", "pdf"]
 
 
-def build(in_dir: Path, out: Path) -> list[dict]:
+def build(in_dir: Path, out: Path, stage: str = "build_v0") -> list[dict]:
+    """Concatenate <in_dir>/<source>.txt in ORDER into `out`; also used for corpus_v1 (stage="build_v1")."""
     files = [(s, in_dir / f"{s}.txt") for s in ORDER if (in_dir / f"{s}.txt").exists()]
     unknown = sorted(p.name for p in in_dir.glob("*.txt")
                      if p.stem not in ORDER and not p.stem.endswith("_flagged"))
@@ -31,7 +32,7 @@ def build(in_dir: Path, out: Path) -> list[dict]:
 
     rows, offsets = [], []
     tmp = out.with_name(out.name + ".tmp")
-    with StageLog("build_v0", input=in_dir, output=out) as log, open_out(tmp) as f:
+    with StageLog(stage, input=in_dir, output=out) as log, open_out(tmp) as f:
         line_no = 0
         for source, path in files:
             docs = paras = toks = nbytes = 0

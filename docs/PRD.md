@@ -22,7 +22,7 @@ once, and slower vocabulary coverage than English; that is why the models use su
 | Metric | Must hit | Stretch |
 | --- | --- | --- |
 | Cleaned corpus size (tokens) | 50M | 200M+ |
-| Share of tokens in Kannada script (v1) | 98% | 99.5% |
+| Kannada share of word tokens in v1 (punctuation and numbers excluded) | 98% | 99.5% |
 | Exact-duplicate paragraphs (v1) | under 1% | 0% |
 | `file corpus_v1.txt` | UTF-8 text, LF endings | same |
 | Sentence segmentation F1 on our gold set | 0.95 | 0.98 |
@@ -241,7 +241,7 @@ Kannada-token share and top types stop changing. This loop replaces any later "r
 cleaning" request: after step 4, v1 is frozen.
 
 **Done when:** tests pass; on the sample the URL, HTML, copyright and English-heavy lines
-are handled; the profile of the cleaned files shows at least 98% Kannada tokens.
+are handled; the profile of the cleaned files shows a Kannada share of word tokens of at least 98%.
 
 ### Step 4: dedup, corpus_v1, cleaning chapter — A → B handoff
 
@@ -550,7 +550,7 @@ CNN/BiLSTM, BiLSTM-CRF and IndicBERTv2 at length 128; Kaggle/Colab for anything 
 **A → B (end of step 4)**
 - [ ] `manifest.csv` lists every raw file with URL, licence, sha256
 - [ ] `file` reports UTF-8 text with LF endings for v0 and v1
-- [ ] v1 has at least 50M tokens and at least 98% Kannada-script tokens; exact-duplicate paragraphs under 1%
+- [ ] v1 has at least 50M Kannada word tokens, a Kannada share of word tokens of at least 98% (`src/clean/profile.py`), and under 1% exact-duplicate paragraphs
 - [ ] `report/data_collection.md` and `report/cleaning.md` written; observations logged
 
 **B → C (end of step 8)**
