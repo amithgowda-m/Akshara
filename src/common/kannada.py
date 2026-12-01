@@ -1,4 +1,4 @@
-"""Kannada script facts shared by every stage (PRD section 4.1).
+"""Kannada script facts shared by every stage (PRD section 3).
 
 Kannada block: U+0C80-U+0CFF. Digits: U+0CE6-U+0CEF. A word is letters plus
 combining marks (vowel signs, virama U+0CCD, anusvara, visarga).

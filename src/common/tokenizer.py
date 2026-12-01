@@ -1,4 +1,4 @@
-"""The ONE tokenizer (PRD section 5.1). Import it everywhere; never re-implement."""
+"""The ONE tokenizer (PRD section 3). Import it everywhere; never re-implement."""
 import re
 
 from .kannada import KN_DIGITS, KN_LETTERS, normalize, token_class

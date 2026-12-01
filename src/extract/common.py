@@ -1,4 +1,4 @@
-"""Shared writer for extracted text (PRD section 24 format).
+"""Shared writer for extracted text (PRD section 4 format).
 
 Output: UTF-8, LF, no BOM, one paragraph per line, one blank line between documents.
 Extraction does NOT normalize or clean the text: corpus_v0 must stay raw so that

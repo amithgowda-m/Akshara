@@ -1,4 +1,4 @@
-# Data collection and conversion (Phase 1, steps 1 to 3)
+# Data collection and conversion (stage 1, steps 1 and 2)
 
 Owner: member A. Every number below comes from a file in the repo or in `outputs/`;
 rebuild them with the commands in the README.
@@ -28,7 +28,7 @@ well above the 50M "must hit" target.
 
 ## 2. Conversion to plain text
 
-Target format (PRD section 24): UTF-8, LF, no BOM, one paragraph per line, one blank line
+Target format (PRD section 4): UTF-8, LF, no BOM, one paragraph per line, one blank line
 between documents. Extraction does **not** clean or normalize: v0 must stay raw so that
 v0 vs v1 shows exactly what cleaning did.
 
@@ -71,7 +71,7 @@ v0 holds 89.0M Kannada-word tokens. "Other" is almost entirely zero-width charac
 `data/final/corpus_v0.offsets.tsv` gives the line range of each source inside v0
 (wiki: lines 1 to 444,829; indiccorp2: 444,831 to 5,970,653).
 
-## 4. Format checks (brief step 3)
+## 4. Format checks
 
 Full output: `outputs/format_check.txt`.
 
@@ -101,7 +101,7 @@ punctuation glued to words counts as separate tokens in ours.
    Calling it with `mark_headers=True` marks them `## `, so they are dropped exactly instead
    of guessed (a short-line rule would have deleted one-sentence stub articles).
 5. **IndicCorp v2 has no document boundaries**: every paragraph is followed by a blank line,
-   so documents = paragraphs (O10). This matters for the boilerplate miner in step 6.
+   so documents = paragraphs (O10). This matters for the boilerplate miner in step 3.
 6. **Unicode normalization**: 9.9% of IndicCorp paragraphs use decomposed two-part vowel
    signs (ೊ ೇ ೋ ೀ ೈ), none in Wikipedia (O11).
 7. **Invisible characters**: ZWNJ, ZWJ, ZWSP and soft hyphens are frequent and split words
@@ -113,7 +113,7 @@ punctuation glued to words counts as separate tokens in ours.
    `dos2unix` changed 0 bytes: `wc -c` matched the bytes the extractor logged). The check now
    counts line endings in Python on raw bytes.
 
-## 6. Handoff to step 4 (member C)
+## 6. Next: cleaning (steps 3 and 4, member A)
 
 - `data/final/corpus_v0.txt`: 112.3M tokens, 89.0M Kannada words, UTF-8, LF.
 - Analyse v0 with `do_normalize=False` where the point is to show raw noise (O3).

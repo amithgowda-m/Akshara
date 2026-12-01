@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Brief step 3 format checks (PRD sections 3 and 24) on every text file we produce.
+# Format checks (PRD steps 2 and 4, section 4 formats) on every text file we produce.
 #   bash scripts/check_format.sh [files...]       default: data/extracted/*.txt data/final/*.txt
 # For each file: `file` output; UTF-16 / BOM / CRLF / invalid UTF-8 / non-NFC counts
 # (one binary-safe Python pass: grep's CR detection proved unreliable under Git Bash);

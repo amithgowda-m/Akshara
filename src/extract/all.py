@@ -1,4 +1,4 @@
-"""Extract every raw source to data/extracted/<source>.txt (PRD section 24 format).
+"""Extract every raw source to data/extracted/<source>.txt (PRD section 4 format).
 
     python -m src.extract.all --sources wiki indiccorp2 sangraha_v sangraha_u news pdf [--max-docs N]
 

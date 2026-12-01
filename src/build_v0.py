@@ -1,10 +1,10 @@
-"""Concatenate data/extracted/<source>.txt into data/final/corpus_v0.txt (PRD step 3).
+"""Concatenate data/extracted/<source>.txt into data/final/corpus_v0.txt (PRD step 2).
 
     python -m src.build_v0 [--in-dir data/extracted] [--out data/final/corpus_v0.txt]
 
 Sources go in the fixed order below (the same order dedup uses). *_flagged.txt
 files are never included. Writes two sidecars next to the corpus:
-  corpus_v0.sources.tsv  source, documents, paragraphs, tokens, bytes  (PRD section 24)
+  corpus_v0.sources.tsv  source, documents, paragraphs, tokens, bytes  (PRD section 4)
   corpus_v0.offsets.tsv  source, first_line, last_line  (1-based line range of each source in v0,
                          so any line of v0 can be traced back to its source)
 Token counts use src.common.tokenizer on the raw text (no normalization: v0 is raw).

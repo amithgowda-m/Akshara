@@ -1,4 +1,4 @@
-"""Writes data/sample/kn_sample.txt: ~25 deliberately messy Kannada lines (PRD step 0.6)."""
+"""Writes data/sample/kn_sample.txt: ~25 deliberately messy Kannada lines (PRD step 1)."""
 from pathlib import Path
 
 ZWNJ = "\u200C"

@@ -1,0 +1,14 @@
+# Models (stages 3-4, PRD section 10). Install after requirements.txt.
+sentencepiece>=0.2
+gensim>=4.3
+transformers>=4.44
+tokenizers>=0.19
+scikit-learn>=1.4
+umap-learn>=0.5
+scipy>=1.12
+# Stage 3-4 extras (C, D): uncomment when needed; torch: pick the CUDA build from pytorch.org
+# torch
+# kenlm
+# sklearn-crfsuite
+# seqeval
+# gradio

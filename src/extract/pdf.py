@@ -1,4 +1,4 @@
-"""PDF sources: PyMuPDF per page, with a legacy-font detector (PRD section 3, rule 9).
+"""PDF sources: PyMuPDF per page, with a legacy-font detector (PRD section 5.1, rule 9).
 
 Many Kannada PDFs use ASCII-mapped fonts (Nudi, Baraha): the glyphs look Kannada
 on screen, but the text layer holds Latin / Latin-1 characters such as "¸ÀÄ".

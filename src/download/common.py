@@ -1,4 +1,4 @@
-"""Shared download helpers: resumable HTTP, sha256, manifest.csv (PRD sections 3 and 24).
+"""Shared download helpers: resumable HTTP, sha256, manifest.csv (PRD sections 4 and 5.1).
 
 Files are written to <dest>.part and renamed only when complete, so a file that
 exists under its final name is always complete and is skipped on re-run.
@@ -23,7 +23,7 @@ CHUNK = 1 << 20
 
 @dataclass
 class RemoteFile:
-    source: str                    # slug from PRD section 24
+    source: str                    # slug from PRD section 4
     url: str
     dest: Path                     # absolute path under data/raw/<source>/
     licence: str

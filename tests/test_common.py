@@ -1,4 +1,4 @@
-"""Tests for src/common (PRD step 0.6)."""
+"""Tests for src/common (PRD step 1)."""
 import json
 import re
 
