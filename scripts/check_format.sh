@@ -5,17 +5,19 @@
 # (one binary-safe Python pass: grep's CR detection proved unreliable under Git Bash);
 # fixes applied in place (iconv UTF-16 -> UTF-8, BOM strip, dos2unix); then `wc -l -w -c`.
 # Never run it on data/raw/: raw files are never edited.
-# Output is also saved to outputs/format_check.txt.
+# Output is also saved to outputs/format_check.txt (override with FORMAT_CHECK_OUT=path).
 set -u
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-.venv/Scripts/python}"; [ -x "$PY" ] || PY=".venv/bin/python"; [ -x "$PY" ] || PY=python
-mkdir -p outputs
+OUT="${FORMAT_CHECK_OUT:-outputs/format_check.txt}"
+mkdir -p "$(dirname "$OUT")"
 if [ $# -gt 0 ]; then FILES=("$@"); else
   shopt -s nullglob; FILES=(data/extracted/*.txt data/final/*.txt); fi
 
 scan() {   # prints: utf16 bom crlf_lines invalid_utf8_lines non_nfc_lines total_lines
   "$PY" - "$1" <<'PYEOF'
 import sys, unicodedata
+sys.stdout.reconfigure(newline="\n")   # Windows Python would otherwise print CRLF
 path = sys.argv[1]
 with open(path, "rb") as f:
     head = f.read(4)
@@ -59,4 +61,4 @@ for f in "${FILES[@]}"; do
   echo "after:         $(file -b "$f")"
   echo "wc -l -w -c:   $(LC_ALL=C wc -l -w -c < "$f")"
 done
-} 2>&1 | tee outputs/format_check.txt
+} 2>&1 | tr -d '\015' | tee "$OUT"
