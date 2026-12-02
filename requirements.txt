@@ -1,5 +1,6 @@
 # Corpus and analysis (stages 1-2, PRD section 10)
 requests>=2.31
+truststore>=0.10
 huggingface_hub>=0.23
 wikiextractor>=3.0.6
 trafilatura>=1.9

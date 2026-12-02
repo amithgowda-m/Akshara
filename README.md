@@ -4,7 +4,7 @@ Kannada NLP from corpus to models (NLP EL). We build a large, clean, UTF-8 Kanna
 corpus with a reproducible pipeline, analyse it, train tokenizers, embeddings and language
 models on it, use them for classification and NER, and finish with a demo app and one report.
 
-The plan is [`docs/PRD.md`](docs/PRD.md). Rules for AI coding tools are in [`CLAUDE.md`](CLAUDE.md).
+The plan is [`docs/PRD.md`](docs/PRD.md). Rules for AI coding tools are in [`CLAUDE.md`](CLAUDE.md). A detailed walkthrough of the codebase and functionality is in [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md).
 
 ## The plan: 4 stages in series, 16 steps
 
@@ -13,7 +13,7 @@ Each member owns one stage, receives one handoff, delivers one handoff, and neve
 | Stage | Owner | Steps | Delivers | Status |
 | --- | --- | --- | --- | --- |
 | 1. Corpus | A | 1 setup · 2 acquire + extract + v0 · 3 cleaning · 4 dedup + v1 | frozen `corpus_v1.txt` | **done**, handed off ([report/handoff_stage1.md](report/handoff_stage1.md)) |
-| 2. Sentences and analysis | B | 5 segmentation · 6 sentences + split · 7 vocabulary analysis · 8 lengths + chapters | `sentences_v1.txt`, `train.txt`, `heldout.txt`, analysis | **next** |
+| 2. Sentences and analysis | B | 5 segmentation · 6 sentences + split · 7 vocabulary analysis · 8 lengths + chapters | `sentences_v1.txt`, `train.txt`, `heldout.txt`, analysis | **code ready**, run on `corpus_v1` ([report/handoff_stage2.md](report/handoff_stage2.md)) |
 | 3. Representations and LMs | C | 9 tokenizers · 10 embeddings · 11 n-gram LMs · 12 neural LMs | chosen tokenizer, embeddings, LMs | prep |
 | 4. Applications and delivery | D | 13 classification · 14 NER · 15 demo · 16 final report | demo app, report | prep |
 
@@ -60,6 +60,36 @@ Corpus v1 (frozen): 201.3M tokens, 164.1M Kannada words, 99.17% Kannada share of
 
 `--max-bytes` exists because IndicCorp v2's Kannada file is a single 19.6 GB text file; the
 downloader fetches only its first N bytes (HTTP Range) and trims back to the last document break.
+Downloads use `truststore` (when installed) so HTTPS verification works with the native OS trust
+store across macOS, Windows, and Linux, falling back to `certifi` if unavailable.
+
+## Sentences and analysis (stage 2)
+
+```bash
+# 1. Sentence segmentation & abbreviation mining (step 5)
+python -m src.segment.mine_abbrev --in data/final/corpus_v1.txt --out outputs/abbrev_candidates.tsv
+python -m src.segment.sample_gold --in-dir data/clean --out gold/to_annotate.txt --n 300 --seed 42
+python -m src.segment.eval_segment --gold gold/segmentation_gold.txt --errors outputs/segment_errors.tsv
+
+# 2. Build sentences_v1.txt and deterministic 90/10 split (step 6)
+python -m src.segment.segment --in data/final/corpus_v1.txt --out data/final/sentences_v1.txt --dedup
+python -m src.segment.split --in data/final/sentences_v1.txt --train data/final/train.txt --heldout data/final/heldout.txt
+
+# 3. Vocabulary analysis: type-token, coverage, Zipf/Heaps, OOV, aksharas (step 7)
+python -m src.analysis.type_token --in data/final/corpus_v0.txt --tag v0_all --all-tokens
+python -m src.analysis.type_token --in data/final/corpus_v0.txt --tag v0
+python -m src.analysis.type_token --in data/final/corpus_v1.txt --tag v1
+bash scripts/unix_freq.sh data/final/corpus_v1.txt outputs/freq_unix_top100.txt
+python -m src.analysis.coverage --freq outputs/freq_v1.tsv --tag v1 --compare v0
+python -m src.analysis.zipf_heaps --in data/final/corpus_v1.txt --freq outputs/freq_v1.tsv --tag v1
+python -m src.analysis.heldout_oov --train data/final/train.txt --heldout data/final/heldout.txt --tag v1
+python -m src.analysis.aksharas --in data/final/corpus_v1.txt --tag v1
+
+# 4. Sentence and word length analysis (step 8)
+python -m src.analysis.length_stats --sentences data/final/sentences_v1.txt --tag v1 --v0 data/final/corpus_v0.txt --by-source data/clean
+```
+
+All Stage 2 scripts can be verified in seconds on `data/sample/kn_sample.txt` before running on the full corpus.
 
 ## Layout
 
@@ -72,7 +102,8 @@ src/clean/       cleaning rules, dedup, corpus_v1                          stage
 src/segment/  src/analysis/                                                stage 2
 src/models/      tokenizers/, embeddings/, lm/                             stage 3
 src/apps/        classify/, ner/, demo/                                    stage 4
-scripts/         check_format.sh, make_sample.py
+scripts/         check_format.sh, make_sample.py, unix_freq.sh
+resources/       kn_abbreviations.txt, boilerplate_patterns.txt, news_urls.txt
 data/sample/     kn_sample.txt (messy test lines; everything runs on it first)
 data/            raw/ extracted/ interim/ clean/ final/  (git-ignored)
 outputs/         stats/, logs/ (StageLog JSON), format_check.txt
