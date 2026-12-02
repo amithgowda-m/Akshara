@@ -1,0 +1,13 @@
+# Kannada abbreviations (one per line with dots, # for comments)
+# Seeded from docs/PRD.md step 5; expand after running src.segment.mine_abbrev
+ಡಾ.
+ಶ್ರೀ.
+ಶ್ರೀಮತಿ.
+ಪ್ರೊ.
+ಕ್ರಿ.ಶ.
+ಕ್ರಿ.ಪೂ.
+ರೂ.
+ಕಿ.ಮೀ.
+ಮೀ.
+ಸೆ.ಮೀ.
+ಕೆ.ಜಿ.
