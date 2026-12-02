@@ -8,7 +8,7 @@
 # Output is also saved to outputs/format_check.txt (override with FORMAT_CHECK_OUT=path).
 set -u
 cd "$(dirname "$0")/.."
-PY="${PYTHON:-.venv/Scripts/python}"; [ -x "$PY" ] || PY=".venv/bin/python"; [ -x "$PY" ] || PY=python
+PY="${PYTHON:-.venv/Scripts/python}"; [ -x "$PY" ] || PY=".venv/bin/python"; [ -x "$PY" ] || command -v python >/dev/null 2>&1 && PY=python || PY=python3
 OUT="${FORMAT_CHECK_OUT:-outputs/format_check.txt}"
 mkdir -p "$(dirname "$OUT")"
 if [ $# -gt 0 ]; then FILES=("$@"); else
