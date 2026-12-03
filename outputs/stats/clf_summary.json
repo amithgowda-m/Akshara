@@ -1,0 +1,118 @@
+{
+  "dataset": "indicnlp_news",
+  "model_dir": "models\\clf\\indicnlp_news_tfidf_linsvc",
+  "model_type": "tfidf_linsvc",
+  "labels": [
+    "entertainment",
+    "lifestyle",
+    "sports"
+  ],
+  "test_total": 2030,
+  "error_count": 32,
+  "metrics": {
+    "accuracy": 0.9842,
+    "macro_f1": 0.9841
+  },
+  "confusion_matrix": [
+    [
+      639,
+      4,
+      9
+    ],
+    [
+      9,
+      664,
+      0
+    ],
+    [
+      8,
+      2,
+      695
+    ]
+  ],
+  "error_pairs": {
+    "entertainment->sports": 9,
+    "lifestyle->entertainment": 9,
+    "sports->entertainment": 8,
+    "entertainment->lifestyle": 4,
+    "sports->lifestyle": 2
+  },
+  "per_class": {
+    "entertainment": {
+      "precision": 0.9741,
+      "recall": 0.9801,
+      "f1": 0.9771,
+      "support": 652
+    },
+    "lifestyle": {
+      "precision": 0.991,
+      "recall": 0.9866,
+      "f1": 0.9888,
+      "support": 673
+    },
+    "sports": {
+      "precision": 0.9872,
+      "recall": 0.9858,
+      "f1": 0.9865,
+      "support": 705
+    }
+  },
+  "learning_curve": [
+    {
+      "model": "tfidf_linsvc",
+      "train_pct": 10,
+      "train_rows": 182,
+      "test_accuracy": 0.9724,
+      "test_macro_f1": 0.9722
+    },
+    {
+      "model": "tfidf_logreg",
+      "train_pct": 10,
+      "train_rows": 182,
+      "test_accuracy": 0.9724,
+      "test_macro_f1": 0.9722
+    },
+    {
+      "model": "tfidf_linsvc",
+      "train_pct": 25,
+      "train_rows": 457,
+      "test_accuracy": 0.9778,
+      "test_macro_f1": 0.9777
+    },
+    {
+      "model": "tfidf_logreg",
+      "train_pct": 25,
+      "train_rows": 457,
+      "test_accuracy": 0.9768,
+      "test_macro_f1": 0.9767
+    },
+    {
+      "model": "tfidf_linsvc",
+      "train_pct": 50,
+      "train_rows": 914,
+      "test_accuracy": 0.9813,
+      "test_macro_f1": 0.9812
+    },
+    {
+      "model": "tfidf_logreg",
+      "train_pct": 50,
+      "train_rows": 914,
+      "test_accuracy": 0.9788,
+      "test_macro_f1": 0.9787
+    },
+    {
+      "model": "tfidf_linsvc",
+      "train_pct": 100,
+      "train_rows": 1829,
+      "test_accuracy": 0.9842,
+      "test_macro_f1": 0.9841
+    },
+    {
+      "model": "tfidf_logreg",
+      "train_pct": 100,
+      "train_rows": 1829,
+      "test_accuracy": 0.9813,
+      "test_macro_f1": 0.9812
+    }
+  ]
+}

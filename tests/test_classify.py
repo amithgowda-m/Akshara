@@ -2,6 +2,7 @@
 import csv
 from pathlib import Path
 
+from src.apps.classify.analyze import run_analysis
 from src.apps.classify.baselines import train_baselines
 from src.apps.classify.data import prepare_dataset
 from src.apps.classify.predict import classify
@@ -56,3 +57,19 @@ def test_classify_sample_pipeline_and_predict(tmp_path, monkeypatch, capsys):
         probs = [p for _, p in preds]
         assert probs == sorted(probs, reverse=True)
         assert abs(sum(probs) - 1.0) < 0.01
+
+    # Verify analyze.py produces confusion matrix, learning curve, errors TSV, and summary JSON
+    an_summary = run_analysis(
+        data_dir,
+        clf_dir / f"{data_dir.name}_tfidf_linsvc",
+        confusion_plot=tmp_path / "cm.png",
+        curve_plot=tmp_path / "lc.png",
+        errors_out=tmp_path / "errors.tsv",
+        summary_out=tmp_path / "summary.json",
+    )
+    assert (tmp_path / "cm.png").exists()
+    assert (tmp_path / "lc.png").exists()
+    assert (tmp_path / "errors.tsv").exists()
+    assert (tmp_path / "summary.json").exists()
+    assert len(an_summary["learning_curve"]) == 8
+

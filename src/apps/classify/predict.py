@@ -97,3 +97,4 @@ def classify(text: str, model: str = "best", clf_dir: Path | None = None) -> lis
         pairs.append((lbl, round(float(pr), 4)))
     pairs.sort(key=lambda x: (-x[1], x[0]))
     return pairs
+

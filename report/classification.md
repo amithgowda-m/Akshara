@@ -1,6 +1,8 @@
-# Stage 4: Kannada Text Classification (Step 13 — Baselines)
+# Stage 4: Kannada Text Classification (Step 13 — Baselines & Analysis)
 
-This chapter documents the Stage 4 text classification data pipeline (`src/apps/classify/data.py`), TF-IDF baseline models (`src/apps/classify/baselines.py`), and inference wrapper (`src/apps/classify/predict.py`) evaluated on Kannada news articles.
+This chapter documents the Stage 4 text classification data pipeline (`src/apps/classify/data.py`), TF-IDF baseline models (`src/apps/classify/baselines.py`), error/learning-curve analysis (`src/apps/classify/analyze.py`), and inference wrapper (`src/apps/classify/predict.py`) evaluated on Kannada news articles.
+
+> **Dataset difficulty note:** `mteb/IndicNLPNewsClassification` (`kn`) contains **only 3 easy, lexically well-separated classes** (`entertainment`, `lifestyle`, `sports`). Even at 10% training size (182 articles), linear TF-IDF already reaches **97.22% macro-F1**, leaving little headroom (`1.58%` total error rate) for neural models.
 
 ## 1. Dataset & Splits (`indicnlp_news`)
 
@@ -29,13 +31,26 @@ Both baselines share a `FeatureUnion` over canonical `src.common.tokenizer` word
 | `lifestyle` | 0.9910 | 0.9866 | 0.9888 | 673 |
 | `sports` | 0.9872 | 0.9858 | 0.9865 | 705 |
 
-Key takeaways (`observations.md` O35–O37):
-1. **Strong lexical + subword linear baseline:** Word 1–2 grams combined with character 2–5 grams already achieve **98.42% accuracy / 0.9841 macro-F1** on 2,030 held-out Kannada news articles.
-2. **Error distribution:** `lifestyle` and `sports` are nearly disjoint (`0` `lifestyle`→`sports`, `2` `sports`→`lifestyle`), whereas **26 of 32 errors (81.25%)** involve `entertainment` crossing over with celebrity lifestyle or sports news.
+## 3. Learning Curve & Error Analysis (`outputs/stats/clf_summary.json`, `outputs/clf_errors.tsv`)
 
-## 3. TODO (not yet run)
+| Train Fraction | Train Rows | `tfidf_logreg` Macro-F1 | `tfidf_linsvc` Macro-F1 |
+| --- | ---: | ---: | ---: |
+| 10% | 182 | 0.9722 | 0.9722 |
+| 25% | 457 | 0.9767 | 0.9777 |
+| 50% | 914 | 0.9787 | 0.9812 |
+| 100% | 1,829 | 0.9812 | **0.9841** |
 
-- **CNN (`src/apps/classify/cnn.py`)**: Kim TextCNN (`3/4/5` filters) with `--emb random | w2v | fasttext` (frozen vs fine-tuned), 3 seeds (`42, 43, 44`), mean ± std to `runs.csv`.
-- **BiLSTM (`src/apps/classify/bilstm.py`)**: BiLSTM + attention with `--emb random | w2v | fasttext`, 3 seeds.
-- **IndicBERTv2 (`src/apps/classify/finetune_bert.py`)**: `ai4bharat/IndicBERTv2-MLM-only` (`max_len=128`, `fp16`, `batch=16`, 3 seeds).
-- **Analysis & Plots (`src/apps/classify/analyze.py`)**: learning curve (`10% / 25% / 50% / 100%`), saved confusion matrix plot (`plots/clf_confusion.png`), and 20 misclassified examples with error reasons.
+| Confusion Matrix (`tfidf_linsvc`) | Learning Curve (`10%–100%`) |
+| --- | --- |
+| ![Confusion Matrix](../plots/clf_confusion.png) | ![Learning Curve](../plots/clf_learning_curve.png) |
+
+Key takeaways (`observations.md` O35–O39):
+1. **Strong lexical + subword linear baseline:** Word 1–2 grams combined with character 2–5 grams achieve **98.42% accuracy / 0.9841 macro-F1** on 2,030 held-out Kannada news articles, and already hit **0.9722 macro-F1** with only 182 training examples (`10%`).
+2. **Error distribution:** `lifestyle` and `sports` are nearly disjoint (`0` `lifestyle`→`sports`, `2` `sports`→`lifestyle`), whereas **26 of 32 errors (81.25%)** involve `entertainment` (`entertainment→sports`: 9, `lifestyle→entertainment`: 9, `sports→entertainment`: 8).
+3. **Qualitative causes (`outputs/clf_errors.tsv`):** Misclassifications stem from celebrity-athlete crossover stories (e.g., `#97` KCC actors cricket cup, `#123` Sehwag tweet, `#476` Virat dancing at Yuvraj's wedding, `#569` Kohli–Anushka) and residual web crawl chrome/boilerplate in the external benchmark (`#281`/`#332` horoscope columns, `#497`/`#970` `#Gomonster` promo banners, `#980` email-comment notices).
+
+## 4. TODO (not yet run)
+
+- **CNN (`src/apps/classify/cnn.py`)**: Kim TextCNN (`3/4/5` filters) with `--emb random | w2v | fasttext` (frozen vs fine-tuned), 3 seeds (`42, 43, 44`), mean ± std to `runs.csv`. *(Code written; awaiting `torch` + embeddings.)*
+- **BiLSTM (`src/apps/classify/bilstm.py`)**: BiLSTM + attention with `--emb random | w2v | fasttext`, 3 seeds. *(Code written; awaiting `torch` + embeddings.)*
+- **IndicBERTv2 (`src/apps/classify/finetune_bert.py`)**: `ai4bharat/IndicBERTv2-MLM-only` (`max_len=128`, `fp16`, `batch=16`, 3 seeds). *(Not yet run.)*

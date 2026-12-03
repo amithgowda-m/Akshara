@@ -127,7 +127,8 @@ def train_torch_classifier(
     max_len: int = 256,
     min_freq: int = 2,
     batch_size: int = 32,
-    epochs: int = 8,
+    epochs: int = 10,
+    patience: int = 3,
     lr: float = 1e-3,
     seed: int = 42,
 ) -> dict:
@@ -204,6 +205,7 @@ def train_torch_classifier(
     best_f1 = -1.0
     best_dev = {}
     history = []
+    no_improve = 0
 
     for ep in range(1, epochs + 1):
         model.train()
@@ -219,10 +221,15 @@ def train_torch_classifier(
             total_loss += float(loss.item()) * yb.size(0)
         dev_metrics, _, _ = _eval(dev_loader)
         history.append({"epoch": ep, "loss": round(total_loss / max(1, len(train_rows)), 4), **dev_metrics})
-        if dev_metrics["macro_f1"] >= best_f1:
+        if dev_metrics["macro_f1"] > best_f1:
             best_f1 = dev_metrics["macro_f1"]
             best_dev = dev_metrics
+            no_improve = 0
             torch.save({"model": model.state_dict(), "config": cfg}, out_dir / "best.pt")
+        else:
+            no_improve += 1
+            if patience > 0 and no_improve >= patience:
+                break
 
     ck = torch.load(out_dir / "best.pt", map_location=device)
     model.load_state_dict(ck["model"])
