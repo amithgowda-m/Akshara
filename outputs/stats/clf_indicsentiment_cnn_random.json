@@ -1,0 +1,53 @@
+{
+  "model": "cnn_random_tuned",
+  "dataset": "indicsentiment",
+  "emb_kind": "random",
+  "freeze_emb": false,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_accuracy_mean": 0.8,
+  "test_accuracy_std": 0.0,
+  "test_macro_f1_mean": 0.7999,
+  "test_macro_f1_std": 0.0001,
+  "runs": [
+    {
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.8435,
+        "macro_f1": 0.8429
+      },
+      "test": {
+        "accuracy": 0.8,
+        "macro_f1": 0.7999
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_cnn_random_tuned_s42"
+    },
+    {
+      "seed": 43,
+      "dev": {
+        "accuracy": 0.8348,
+        "macro_f1": 0.8346
+      },
+      "test": {
+        "accuracy": 0.8,
+        "macro_f1": 0.7999
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_cnn_random_tuned_s43"
+    },
+    {
+      "seed": 44,
+      "dev": {
+        "accuracy": 0.8,
+        "macro_f1": 0.8
+      },
+      "test": {
+        "accuracy": 0.8,
+        "macro_f1": 0.8
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_cnn_random_tuned_s44"
+    }
+  ]
+}

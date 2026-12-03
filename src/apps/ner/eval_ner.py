@@ -37,6 +37,55 @@ def _predict_crf_sents(model_dir: Path, sents: list[list[str]]) -> list[list[str
     return crf.predict(feats)
 
 
+def _predict_bilstm_crf_sents(model_dir: Path, sents: list[list[str]]) -> list[list[str]]:
+    import torch
+    from ...common.kannada import aksharas, normalize
+    from .bilstm_crf import ID2TAG
+    from .predict import _load_bilstm_crf
+
+    b = _load_bilstm_crf(model_dir)
+    w_voc = b["voc"]["word_vocab"]
+    c_voc = b["voc"]["char_vocab"]
+    max_w = int(b["cfg"].get("max_word_len", 16))
+    device = b["device"]
+    out: list[list[str]] = []
+    for toks in sents:
+        L = len(toks)
+        ws = torch.tensor([[w_voc.get(normalize(t), 1) for t in toks]], dtype=torch.long, device=device)
+        cs = torch.zeros((1, L, max_w), dtype=torch.long, device=device)
+        for j, t in enumerate(toks):
+            for k, a in enumerate(aksharas(normalize(t))[:max_w]):
+                cs[0, j, k] = c_voc.get(a, 1)
+        ms = torch.ones((1, L), dtype=torch.bool, device=device)
+        with torch.no_grad():
+            path = b["net"].predict(ws, cs, ms)[0]
+        out.append([ID2TAG[idx] for idx in path])
+    return out
+
+
+def _predict_bert_sents(model_dir: Path, sents: list[list[str]]) -> list[list[str]]:
+    import torch
+    from .bilstm_crf import ID2TAG
+    from .predict import _load_bert_ner
+
+    b = _load_bert_ner(model_dir)
+    out: list[list[str]] = []
+    for toks in sents:
+        enc = b["tok"]([toks], is_split_into_words=True, truncation=True, max_length=128, return_tensors="pt")
+        wids = enc.word_ids(batch_index=0)
+        enc_gpu = {k: v.to(b["device"]) for k, v in enc.items()}
+        with torch.no_grad():
+            preds = b["net"](**enc_gpu).logits[0].argmax(dim=-1).cpu().tolist()
+        tags = ["O"] * len(toks)
+        seen = set()
+        for wid, pid in zip(wids, preds):
+            if wid is not None and wid not in seen:
+                seen.add(wid)
+                tags[wid] = ID2TAG.get(int(pid), "O")
+        out.append(tags)
+    return out
+
+
 def evaluate_ner_models(
     test_path: Path,
     ner_dir: Path,
@@ -64,6 +113,13 @@ def evaluate_ner_models(
             mdir = ner_dir / mname
             if (mdir / "model.joblib").exists():
                 preds_by_model[mname] = _predict_crf_sents(mdir, sents)
+
+        # 3. Neural NER models if present
+        if (ner_dir / "bilstm_crf" / "best.pt").exists():
+            preds_by_model["bilstm_crf"] = _predict_bilstm_crf_sents(ner_dir / "bilstm_crf", sents)
+        bert_dir = ner_dir / "indicbert_v2"
+        if (bert_dir / "model.safetensors").exists() or (bert_dir / "pytorch_model.bin").exists():
+            preds_by_model["indicbert_v2_ner"] = _predict_bert_sents(bert_dir, sents)
 
         for mname, preds in preds_by_model.items():
             ov_p = round(float(precision_score(gold_tags, preds, zero_division=0)), 4)

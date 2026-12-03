@@ -1,0 +1,53 @@
+{
+  "model": "bilstm_random_tuned",
+  "dataset": "indicsentiment",
+  "emb_kind": "random",
+  "freeze_emb": false,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_accuracy_mean": 0.7739,
+  "test_accuracy_std": 0.023,
+  "test_macro_f1_mean": 0.7738,
+  "test_macro_f1_std": 0.0232,
+  "runs": [
+    {
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.8174,
+        "macro_f1": 0.8172
+      },
+      "test": {
+        "accuracy": 0.7826,
+        "macro_f1": 0.7825
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_bilstm_random_tuned_s42"
+    },
+    {
+      "seed": 43,
+      "dev": {
+        "accuracy": 0.8,
+        "macro_f1": 0.7998
+      },
+      "test": {
+        "accuracy": 0.7913,
+        "macro_f1": 0.7913
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_bilstm_random_tuned_s43"
+    },
+    {
+      "seed": 44,
+      "dev": {
+        "accuracy": 0.8348,
+        "macro_f1": 0.8347
+      },
+      "test": {
+        "accuracy": 0.7478,
+        "macro_f1": 0.7475
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_bilstm_random_tuned_s44"
+    }
+  ]
+}

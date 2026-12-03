@@ -216,14 +216,18 @@ def load_indicnlp_news(max_per_class: int = 0, seed: int = 42) -> dict[str, list
 
 
 def load_indicsentiment(max_per_class: int = 0, seed: int = 42) -> dict[str, list[dict]]:
-    """Load Kannada IndicSentiment from HuggingFace."""
-    from datasets import load_dataset
+    """Load Kannada IndicSentiment directly from HF Hub JSON files (no loading script)."""
+    from huggingface_hub import hf_hub_download
 
-    ds = load_dataset("ai4bharat/IndicSentiment", "translation-kn")
     all_rows = []
-    for sp_name, sp in ds.items():
-        for r in sp:
-            txt = r.get("INDIC REVIEW") or r.get("ENGLISH REVIEW") or r.get("text") or ""
+    for fname in ("data/validation/kn.json", "data/test/kn.json"):
+        p = hf_hub_download("ai4bharat/IndicSentiment", repo_type="dataset", filename=fname)
+        with open(p, encoding="utf-8") as f:
+            head = f.read(1)
+            f.seek(0)
+            items = json.load(f) if head == "[" else [json.loads(l) for l in f if l.strip()]
+        for r in items:
+            txt = r.get("INDIC REVIEW") or r.get("text") or ""
             lbl = r.get("LABEL") or r.get("label") or ""
             if txt and lbl:
                 all_rows.append({"text": str(txt), "label": str(lbl)})

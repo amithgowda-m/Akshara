@@ -1,0 +1,53 @@
+{
+  "model": "cnn_fasttext_frozen",
+  "dataset": "indicsentiment",
+  "emb_kind": "fasttext",
+  "freeze_emb": true,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_accuracy_mean": 0.7884,
+  "test_accuracy_std": 0.0133,
+  "test_macro_f1_mean": 0.7879,
+  "test_macro_f1_std": 0.0136,
+  "runs": [
+    {
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.7913,
+        "macro_f1": 0.7912
+      },
+      "test": {
+        "accuracy": 0.7913,
+        "macro_f1": 0.7909
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_cnn_fasttext_frozen_s42"
+    },
+    {
+      "seed": 43,
+      "dev": {
+        "accuracy": 0.7652,
+        "macro_f1": 0.7641
+      },
+      "test": {
+        "accuracy": 0.8,
+        "macro_f1": 0.7998
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_cnn_fasttext_frozen_s43"
+    },
+    {
+      "seed": 44,
+      "dev": {
+        "accuracy": 0.7913,
+        "macro_f1": 0.7912
+      },
+      "test": {
+        "accuracy": 0.7739,
+        "macro_f1": 0.7731
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_cnn_fasttext_frozen_s44"
+    }
+  ]
+}

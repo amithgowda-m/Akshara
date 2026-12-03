@@ -1,0 +1,39 @@
+{
+  "dataset": "indicsentiment",
+  "train_rows": 922,
+  "dev_rows": 115,
+  "test_rows": 115,
+  "best": "indicsentiment_tfidf_logreg",
+  "models": {
+    "tfidf_logreg": {
+      "dataset": "indicsentiment",
+      "model": "tfidf_logreg",
+      "train_rows": 922,
+      "vocab_features": 27696,
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.8783,
+        "macro_f1": 0.8782
+      },
+      "test": {
+        "accuracy": 0.8783,
+        "macro_f1": 0.8783
+      }
+    },
+    "tfidf_linsvc": {
+      "dataset": "indicsentiment",
+      "model": "tfidf_linsvc",
+      "train_rows": 922,
+      "vocab_features": 27696,
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.8783,
+        "macro_f1": 0.8783
+      },
+      "test": {
+        "accuracy": 0.8522,
+        "macro_f1": 0.8521
+      }
+    }
+  }
+}

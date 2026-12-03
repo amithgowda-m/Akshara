@@ -16,3 +16,4 @@ logs/
 *.pt
 *.ckpt
 *.joblib
+NIGHT_LOG.md

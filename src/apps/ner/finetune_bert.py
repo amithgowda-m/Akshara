@@ -167,7 +167,7 @@ def train_bert_ner(
             "per_type": per_type,
             "seed": seed,
         }
-        (out_dir / "config.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        (out_dir / "eval_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         log_run(
             component="ner",
             model="indicbert_v2_ner",

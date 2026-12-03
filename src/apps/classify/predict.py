@@ -26,7 +26,12 @@ def _softmax(scores: np.ndarray) -> np.ndarray:
 
 
 def _is_model_dir(p: Path) -> bool:
-    return p.is_dir() and ((p / "model.joblib").exists() or (p / "best.pt").exists())
+    return p.is_dir() and (
+        (p / "model.joblib").exists()
+        or (p / "best.pt").exists()
+        or (p / "model.safetensors").exists()
+        or (p / "pytorch_model.bin").exists()
+    )
 
 
 def _resolve_model_dir(model: str = "best", clf_dir: Path | None = None) -> Path | None:
@@ -54,7 +59,9 @@ def _resolve_model_dir(model: str = "best", clf_dir: Path | None = None) -> Path
     for p in sorted(clf_dir.iterdir()):
         if not _is_model_dir(p):
             continue
-        cfg_path = p / "config.json"
+        cfg_path = p / "eval_summary.json"
+        if not cfg_path.exists():
+            cfg_path = p / "config.json"
         score = 0.0
         if cfg_path.exists():
             cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
@@ -93,6 +100,24 @@ def _load_torch_model(mdir: Path):
     return _CACHE[mdir]
 
 
+def _load_bert_model(mdir: Path):
+    if mdir not in _CACHE:
+        import torch
+        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        tok = AutoTokenizer.from_pretrained(mdir)
+        net = AutoModelForSequenceClassification.from_pretrained(mdir).to(device).eval()
+        cfg_file = mdir / "eval_summary.json"
+        if not cfg_file.exists():
+            cfg_file = mdir / "config.json"
+        cfg = json.loads(cfg_file.read_text(encoding="utf-8")) if cfg_file.exists() else {}
+        lmap = json.loads((mdir / "label_map.json").read_text(encoding="utf-8"))
+        id2label = {int(k): str(v) for k, v in lmap["id2label"].items()}
+        _CACHE[mdir] = ("bert", net, tok, cfg, id2label, device)
+    return _CACHE[mdir]
+
+
 def classify(text: str, model: str = "best", clf_dir: Path | None = None) -> list[tuple[str, float]]:
     """Classify Kannada text and return [(label, probability)] sorted descending."""
     cleaned = normalize(text)
@@ -115,7 +140,7 @@ def classify(text: str, model: str = "best", clf_dir: Path | None = None) -> lis
             probs = _softmax(scores)
         classes = getattr(clf, "classes_", list(range(len(probs))))
         pairs = [(id2label.get(int(c), str(c)), round(float(p), 4)) for c, p in zip(classes, probs)]
-    else:
+    elif (mdir / "best.pt").exists():
         import torch
         import torch.nn.functional as F
 
@@ -124,6 +149,16 @@ def classify(text: str, model: str = "best", clf_dir: Path | None = None) -> lis
         x = torch.tensor([ids], dtype=torch.long, device=device)
         with torch.no_grad():
             probs = F.softmax(net(x)[0], dim=-1).cpu().tolist()
+        pairs = [(id2label.get(i, str(i)), round(float(p), 4)) for i, p in enumerate(probs)]
+    else:
+        import torch
+        import torch.nn.functional as F
+
+        _, net, tok, cfg, id2label, device = _load_bert_model(mdir)
+        enc = tok([cleaned], truncation=True, padding=True, max_length=int(cfg.get("max_len", 128)), return_tensors="pt")
+        enc = {k: v.to(device) for k, v in enc.items()}
+        with torch.no_grad():
+            probs = F.softmax(net(**enc).logits[0], dim=-1).cpu().tolist()
         pairs = [(id2label.get(i, str(i)), round(float(p), 4)) for i, p in enumerate(probs)]
 
     pairs.sort(key=lambda x: (-x[1], x[0]))

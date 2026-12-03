@@ -132,7 +132,7 @@ def train_bert_classifier(
                 "dev": best_dev,
                 "test": test_m,
             }
-            (run_dir / "config.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+            (run_dir / "eval_summary.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
             (run_dir / "label_map.json").write_text(
                 json.dumps({"label2id": label2id, "id2label": id2label}, ensure_ascii=False, indent=2),
                 encoding="utf-8",

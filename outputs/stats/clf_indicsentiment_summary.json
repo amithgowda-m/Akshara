@@ -1,0 +1,101 @@
+{
+  "dataset": "indicsentiment",
+  "model_dir": "models\\clf\\indicsentiment_tfidf_logreg",
+  "model_type": "tfidf_logreg",
+  "labels": [
+    "Negative",
+    "Positive"
+  ],
+  "test_total": 115,
+  "error_count": 14,
+  "metrics": {
+    "accuracy": 0.8783,
+    "macro_f1": 0.8783
+  },
+  "confusion_matrix": [
+    [
+      51,
+      6
+    ],
+    [
+      8,
+      50
+    ]
+  ],
+  "error_pairs": {
+    "Positive->Negative": 8,
+    "Negative->Positive": 6
+  },
+  "per_class": {
+    "Negative": {
+      "precision": 0.8644,
+      "recall": 0.8947,
+      "f1": 0.8793,
+      "support": 57
+    },
+    "Positive": {
+      "precision": 0.8929,
+      "recall": 0.8621,
+      "f1": 0.8772,
+      "support": 58
+    }
+  },
+  "learning_curve": [
+    {
+      "model": "tfidf_linsvc",
+      "train_pct": 10,
+      "train_rows": 92,
+      "test_accuracy": 0.7913,
+      "test_macro_f1": 0.7905
+    },
+    {
+      "model": "tfidf_logreg",
+      "train_pct": 10,
+      "train_rows": 92,
+      "test_accuracy": 0.8,
+      "test_macro_f1": 0.7995
+    },
+    {
+      "model": "tfidf_linsvc",
+      "train_pct": 25,
+      "train_rows": 230,
+      "test_accuracy": 0.8087,
+      "test_macro_f1": 0.808
+    },
+    {
+      "model": "tfidf_logreg",
+      "train_pct": 25,
+      "train_rows": 230,
+      "test_accuracy": 0.8348,
+      "test_macro_f1": 0.8347
+    },
+    {
+      "model": "tfidf_linsvc",
+      "train_pct": 50,
+      "train_rows": 461,
+      "test_accuracy": 0.8522,
+      "test_macro_f1": 0.8522
+    },
+    {
+      "model": "tfidf_logreg",
+      "train_pct": 50,
+      "train_rows": 461,
+      "test_accuracy": 0.8957,
+      "test_macro_f1": 0.8956
+    },
+    {
+      "model": "tfidf_linsvc",
+      "train_pct": 100,
+      "train_rows": 922,
+      "test_accuracy": 0.8522,
+      "test_macro_f1": 0.8521
+    },
+    {
+      "model": "tfidf_logreg",
+      "train_pct": 100,
+      "train_rows": 922,
+      "test_accuracy": 0.8783,
+      "test_macro_f1": 0.8783
+    }
+  ]
+}

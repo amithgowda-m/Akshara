@@ -141,8 +141,9 @@ def train_baselines(
                 best_f1 = test_m["macro_f1"]
                 best_model_dir = mdir.name
 
-        if best_model_dir:
-            (out_dir / "BEST").write_text(f"{best_model_dir}\n", encoding="utf-8")
+        best_file = out_dir / "BEST"
+        if best_model_dir and (dataset_name == "indicnlp_news" or not best_file.exists()):
+            best_file.write_text(f"{best_model_dir}\n", encoding="utf-8")
 
         summary = {
             "dataset": dataset_name,

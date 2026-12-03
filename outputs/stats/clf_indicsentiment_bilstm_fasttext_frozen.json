@@ -1,0 +1,53 @@
+{
+  "model": "bilstm_fasttext_frozen",
+  "dataset": "indicsentiment",
+  "emb_kind": "fasttext",
+  "freeze_emb": true,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_accuracy_mean": 0.7623,
+  "test_accuracy_std": 0.0133,
+  "test_macro_f1_mean": 0.76,
+  "test_macro_f1_std": 0.0167,
+  "runs": [
+    {
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.7652,
+        "macro_f1": 0.7641
+      },
+      "test": {
+        "accuracy": 0.7652,
+        "macro_f1": 0.7646
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_bilstm_fasttext_frozen_s42"
+    },
+    {
+      "seed": 43,
+      "dev": {
+        "accuracy": 0.7739,
+        "macro_f1": 0.7661
+      },
+      "test": {
+        "accuracy": 0.7478,
+        "macro_f1": 0.7415
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_bilstm_fasttext_frozen_s43"
+    },
+    {
+      "seed": 44,
+      "dev": {
+        "accuracy": 0.7652,
+        "macro_f1": 0.7651
+      },
+      "test": {
+        "accuracy": 0.7739,
+        "macro_f1": 0.7739
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicsentiment_bilstm_fasttext_frozen_s44"
+    }
+  ]
+}
