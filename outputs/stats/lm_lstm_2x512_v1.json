@@ -1,0 +1,13 @@
+{
+  "name": "lstm_2x512",
+  "arch": "lstm",
+  "params": 12394496,
+  "data_version": "v1",
+  "vocab_size": 16000,
+  "heldout_tokens_eval": 4672640,
+  "heldout_chars": 19782415,
+  "perplexity": 2088.3568,
+  "bpc": 2.6049,
+  "best_val_loss": 7.6471,
+  "device": "cuda"
+}

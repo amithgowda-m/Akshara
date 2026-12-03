@@ -1,0 +1,120 @@
+{
+  "unit": "akshara",
+  "fit": {
+    "vocab_size": 2376,
+    "tokens_seen": 1000000,
+    "sentences": 19099
+  },
+  "results": [
+    {
+      "n": 1,
+      "smoothing": "add_0.1",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 162.157,
+      "bpc": 4.2301
+    },
+    {
+      "n": 2,
+      "smoothing": "add_0.1",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 36.2796,
+      "bpc": 2.9854
+    },
+    {
+      "n": 2,
+      "smoothing": "kn",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 32.413,
+      "bpc": 2.8917
+    },
+    {
+      "n": 3,
+      "smoothing": "add_0.1",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 44.232,
+      "bpc": 3.1502
+    },
+    {
+      "n": 3,
+      "smoothing": "kn",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 17.8554,
+      "bpc": 2.3961
+    },
+    {
+      "n": 4,
+      "smoothing": "add_0.1",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 123.8849,
+      "bpc": 4.0063
+    },
+    {
+      "n": 4,
+      "smoothing": "kn",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 16.697,
+      "bpc": 2.3403
+    },
+    {
+      "n": 5,
+      "smoothing": "add_0.1",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 355.6042,
+      "bpc": 4.8829
+    },
+    {
+      "n": 5,
+      "smoothing": "kn",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 16.8589,
+      "bpc": 2.3483
+    },
+    {
+      "n": 6,
+      "smoothing": "add_0.1",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 752.0192,
+      "bpc": 5.5055
+    },
+    {
+      "n": 6,
+      "smoothing": "kn",
+      "unit": "akshara",
+      "heldout_tokens": 3157385,
+      "heldout_chars": 5479526,
+      "oov_tokens": 17980,
+      "perplexity": 17.1044,
+      "bpc": 2.3603
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "model": "w2v_sg_300_10m",
+  "model_path": "models\\emb\\w2v_sg_300_10m.kv",
+  "total": 1070,
+  "covered": 1016,
+  "oov": 54,
+  "top1_acc": 0.2756,
+  "top5_acc": 0.499,
+  "sections": {
+    "state-capital": {
+      "total": 210,
+      "covered": 156,
+      "oov": 54,
+      "top1": 2,
+      "top5": 11,
+      "top1_acc": 0.0128,
+      "top5_acc": 0.0705
+    },
+    "kinship-gender": {
+      "total": 182,
+      "covered": 182,
+      "oov": 0,
+      "top1": 70,
+      "top5": 108,
+      "top1_acc": 0.3846,
+      "top5_acc": 0.5934
+    },
+    "singular-plural": {
+      "total": 182,
+      "covered": 182,
+      "oov": 0,
+      "top1": 78,
+      "top5": 139,
+      "top1_acc": 0.4286,
+      "top5_acc": 0.7637
+    },
+    "case-dative": {
+      "total": 182,
+      "covered": 182,
+      "oov": 0,
+      "top1": 69,
+      "top5": 118,
+      "top1_acc": 0.3791,
+      "top5_acc": 0.6484
+    },
+    "case-locative": {
+      "total": 182,
+      "covered": 182,
+      "oov": 0,
+      "top1": 47,
+      "top5": 86,
+      "top1_acc": 0.2582,
+      "top5_acc": 0.4725
+    },
+    "tense-past": {
+      "total": 132,
+      "covered": 132,
+      "oov": 0,
+      "top1": 14,
+      "top5": 45,
+      "top1_acc": 0.1061,
+      "top5_acc": 0.3409
+    }
+  }
+}

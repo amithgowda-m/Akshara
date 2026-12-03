@@ -1,0 +1,80 @@
+{
+  "unit": "word",
+  "fit": {
+    "vocab_size": 135783,
+    "tokens_seen": 3000000,
+    "sentences": 211394
+  },
+  "results": [
+    {
+      "n": 1,
+      "smoothing": "add_0.1",
+      "unit": "word",
+      "heldout_tokens": 840256,
+      "heldout_chars": 5479526,
+      "oov_tokens": 108997,
+      "perplexity": 1824.5777,
+      "bpc": 1.6612
+    },
+    {
+      "n": 2,
+      "smoothing": "add_0.1",
+      "unit": "word",
+      "heldout_tokens": 840256,
+      "heldout_chars": 5479526,
+      "oov_tokens": 108997,
+      "perplexity": 4021.9968,
+      "bpc": 1.8361
+    },
+    {
+      "n": 2,
+      "smoothing": "kn",
+      "unit": "word",
+      "heldout_tokens": 840256,
+      "heldout_chars": 5479526,
+      "oov_tokens": 108997,
+      "perplexity": 724.4305,
+      "bpc": 1.4569
+    },
+    {
+      "n": 3,
+      "smoothing": "add_0.1",
+      "unit": "word",
+      "heldout_tokens": 840256,
+      "heldout_chars": 5479526,
+      "oov_tokens": 108997,
+      "perplexity": 28101.4807,
+      "bpc": 2.2662
+    },
+    {
+      "n": 3,
+      "smoothing": "kn",
+      "unit": "word",
+      "heldout_tokens": 840256,
+      "heldout_chars": 5479526,
+      "oov_tokens": 108997,
+      "perplexity": 674.7854,
+      "bpc": 1.4412
+    },
+    {
+      "n": 4,
+      "smoothing": "add_0.1",
+      "unit": "word",
+      "heldout_tokens": 840256,
+      "heldout_chars": 5479526,
+      "oov_tokens": 108997,
+      "perplexity": 64799.5962,
+      "bpc": 2.451
+    },
+    {
+      "n": 4,
+      "smoothing": "kn",
+      "unit": "word",
+      "heldout_tokens": 840256,
+      "heldout_chars": 5479526,
+      "oov_tokens": 108997,
+      "perplexity": 676.4797,
+      "bpc": 1.4417
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "arch": "gpt",
+  "name": "gpt_6l_6h_384d",
+  "n_layer": 6,
+  "n_head": 6,
+  "n_embd": 384,
+  "block_size": 256,
+  "dropout": 0.1,
+  "batch_size": 16,
+  "grad_accum": 4,
+  "lr": 0.0006,
+  "min_lr": 0.00006,
+  "weight_decay": 0.1,
+  "grad_clip": 1.0,
+  "max_steps": 6000,
+  "warmup_steps": 300,
+  "eval_interval": 500,
+  "eval_batches": 100,
+  "save_interval": 500,
+  "seed": 42
+}

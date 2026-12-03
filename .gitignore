@@ -3,8 +3,10 @@ data/extracted/
 data/interim/
 data/clean/
 data/final/
-/models/
+/models/*
+!/models/spm/
 outputs/logs/
+outputs/freq_*.tsv
 .venv/
 __pycache__/
 *.pyc

@@ -1,0 +1,270 @@
+{
+  "tag": "v1",
+  "total_aksharas": 594506679,
+  "distinct_aksharas": 37765,
+  "types_for_pct": {
+    "90": 273,
+    "95": 440,
+    "99": 1065,
+    "99.9": 3413
+  },
+  "coverage_at_top_n": {
+    "100": 72.3644,
+    "500": 95.9448,
+    "1000": 98.876,
+    "2000": 99.7185,
+    "5000": 99.9505
+  },
+  "top_50": [
+    {
+      "rank": 1,
+      "akshara": "ದ",
+      "freq": 20921785
+    },
+    {
+      "rank": 2,
+      "akshara": "ರ",
+      "freq": 16430386
+    },
+    {
+      "rank": 3,
+      "akshara": "ವ",
+      "freq": 14776427
+    },
+    {
+      "rank": 4,
+      "akshara": "ಗ",
+      "freq": 14420430
+    },
+    {
+      "rank": 5,
+      "akshara": "ನ",
+      "freq": 11710487
+    },
+    {
+      "rank": 6,
+      "akshara": "ಯ",
+      "freq": 11029467
+    },
+    {
+      "rank": 7,
+      "akshara": "ರು",
+      "freq": 10122297
+    },
+    {
+      "rank": 8,
+      "akshara": "ಕ",
+      "freq": 10009435
+    },
+    {
+      "rank": 9,
+      "akshara": "ಅ",
+      "freq": 9700331
+    },
+    {
+      "rank": 10,
+      "akshara": "ಸ",
+      "freq": 9391673
+    },
+    {
+      "rank": 11,
+      "akshara": "ಮ",
+      "freq": 9354860
+    },
+    {
+      "rank": 12,
+      "akshara": "ರಿ",
+      "freq": 8188200
+    },
+    {
+      "rank": 13,
+      "akshara": "ಲ್ಲಿ",
+      "freq": 7811126
+    },
+    {
+      "rank": 14,
+      "akshara": "ತ",
+      "freq": 7714601
+    },
+    {
+      "rank": 15,
+      "akshara": "ಗಿ",
+      "freq": 7305939
+    },
+    {
+      "rank": 16,
+      "akshara": "ದು",
+      "freq": 7241180
+    },
+    {
+      "rank": 17,
+      "akshara": "ಳ",
+      "freq": 7040249
+    },
+    {
+      "rank": 18,
+      "akshara": "ನ್ನು",
+      "freq": 6550116
+    },
+    {
+      "rank": 19,
+      "akshara": "ಸಿ",
+      "freq": 6542775
+    },
+    {
+      "rank": 20,
+      "akshara": "ಮಾ",
+      "freq": 6330579
+    },
+    {
+      "rank": 21,
+      "akshara": "ಗೆ",
+      "freq": 6225164
+    },
+    {
+      "rank": 22,
+      "akshara": "ಡಿ",
+      "freq": 6003864
+    },
+    {
+      "rank": 23,
+      "akshara": "ವಾ",
+      "freq": 5938286
+    },
+    {
+      "rank": 24,
+      "akshara": "ದೆ",
+      "freq": 5757427
+    },
+    {
+      "rank": 25,
+      "akshara": "ವಿ",
+      "freq": 5737295
+    },
+    {
+      "rank": 26,
+      "akshara": "ಆ",
+      "freq": 5614566
+    },
+    {
+      "rank": 27,
+      "akshara": "ಪ",
+      "freq": 5432067
+    },
+    {
+      "rank": 28,
+      "akshara": "ಬ",
+      "freq": 5213449
+    },
+    {
+      "rank": 29,
+      "akshara": "ರೆ",
+      "freq": 5197792
+    },
+    {
+      "rank": 30,
+      "akshara": "ಲ",
+      "freq": 5008056
+    },
+    {
+      "rank": 31,
+      "akshara": "ಕಾ",
+      "freq": 4849616
+    },
+    {
+      "rank": 32,
+      "akshara": "ನಿ",
+      "freq": 4799583
+    },
+    {
+      "rank": 33,
+      "akshara": "ಇ",
+      "freq": 4742672
+    },
+    {
+      "rank": 34,
+      "akshara": "ದಿ",
+      "freq": 4357481
+    },
+    {
+      "rank": 35,
+      "akshara": "ತಿ",
+      "freq": 4127203
+    },
+    {
+      "rank": 36,
+      "akshara": "ಳಿ",
+      "freq": 4092766
+    },
+    {
+      "rank": 37,
+      "akshara": "ವು",
+      "freq": 4089995
+    },
+    {
+      "rank": 38,
+      "akshara": "ಡ",
+      "freq": 3969720
+    },
+    {
+      "rank": 39,
+      "akshara": "ರಾ",
+      "freq": 3779181
+    },
+    {
+      "rank": 40,
+      "akshara": "ಹ",
+      "freq": 3773922
+    },
+    {
+      "rank": 41,
+      "akshara": "ಪ್ರ",
+      "freq": 3421853
+    },
+    {
+      "rank": 42,
+      "akshara": "ಸು",
+      "freq": 3302271
+    },
+    {
+      "rank": 43,
+      "akshara": "ಎ",
+      "freq": 3115336
+    },
+    {
+      "rank": 44,
+      "akshara": "ಳು",
+      "freq": 3060821
+    },
+    {
+      "rank": 45,
+      "akshara": "ತ್ತು",
+      "freq": 3039822
+    },
+    {
+      "rank": 46,
+      "akshara": "ಜ",
+      "freq": 2998754
+    },
+    {
+      "rank": 47,
+      "akshara": "ನಾ",
+      "freq": 2990407
+    },
+    {
+      "rank": 48,
+      "akshara": "ಣ",
+      "freq": 2966267
+    },
+    {
+      "rank": 49,
+      "akshara": "ಎಂ",
+      "freq": 2922081
+    },
+    {
+      "rank": 50,
+      "akshara": "ಡು",
+      "freq": 2918979
+    }
+  ]
+}

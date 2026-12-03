@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from ..common.io_utils import StageLog, open_out, read_lines
-from ..common.kannada import KN_DIGITS, akshara_len, normalize
+from ..common.kannada import KN_DIGITS, VIRAMA, akshara_len, normalize
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ABBR = ROOT / "resources" / "kn_abbreviations.txt"
@@ -33,8 +33,16 @@ def load_abbreviations(path: Path | None = DEFAULT_ABBR) -> set[str]:
     return abbrs
 
 
+def _is_initial_part(part: str) -> bool:
+    """True for 1-akshara initials ('ಎ', 'ಡಿ') or 2-akshara halant Latin initials ('ಎಸ್', 'ಎಚ್', 'ಆರ್')."""
+    if not _INITIAL_PART.match(part):
+        return False
+    al = akshara_len(part)
+    return al == 1 or (al == 2 and part.endswith(VIRAMA))
+
+
 def _is_initial_token(tok: str) -> bool:
-    """True for 'ಎಚ್.ಡಿ.' or 1-akshara 'ಎ.' (not 2-akshara words like 'ಇದೆ.')."""
+    """True for 'ಎಚ್.ಡಿ.', 'ಎ.', or 'ಎಸ್.' (not 2-akshara words like 'ಇದೆ.')."""
     if not tok.endswith("."):
         return False
     parts = [p for p in tok.split(".") if p]
@@ -42,13 +50,13 @@ def _is_initial_token(tok: str) -> bool:
         return False
     if len(parts) >= 2:
         return all(_INITIAL_PART.match(p) and 1 <= akshara_len(p) <= 2 for p in parts)
-    return bool(_INITIAL_PART.match(parts[0]) and akshara_len(parts[0]) == 1)
+    return _is_initial_part(parts[0])
 
 
 def _token_at_dot(text: str, dot_idx: int) -> tuple[int, int, str]:
     """Return (start, end_incl_dot_run, token) around dot_idx."""
     start = dot_idx
-    while start > 0 and not text[start - 1].isspace() and text[start - 1] not in "\"'“‘([«‹":
+    while start > 0 and not text[start - 1].isspace() and text[start - 1] not in "\"'“‘([«‹-–—•*":
         start -= 1
     end = dot_idx + 1
     while end < len(text) and not text[end].isspace() and text[end] not in _CLOSERS:
@@ -73,10 +81,17 @@ def _should_split_at_dot(text: str, i: int, abbrs: set[str]) -> bool:
     if _LIST_START.match(text[:i + 1]):
         return False
 
-    # 4. Abbreviation list (check full multi-dot token first, then prefix up to this dot)
-    # Strip trailing punctuation/closers from full_tok if any
+    # 4. Abbreviation list (check full multi-dot token first, then prefix up to this dot;
+    #    also strip leading digits for glued quantity+unit forms like "35ರೂ." or "5ಕೆ.ಜಿ.")
     clean_full = full_tok.rstrip("".join(_CLOSERS) + ",;:")
-    if clean_full in abbrs or prefix_tok in abbrs:
+    prefix_no_digits = prefix_tok.lstrip("0123456789" + "".join(chr(c) for c in range(0x0CE6, 0x0CF0)))
+    full_no_digits = clean_full.lstrip("0123456789" + "".join(chr(c) for c in range(0x0CE6, 0x0CF0)))
+    if (
+        clean_full in abbrs
+        or prefix_tok in abbrs
+        or (prefix_no_digits and prefix_no_digits in abbrs)
+        or (full_no_digits and full_no_digits in abbrs)
+    ):
         return False
     # If inside a multi-dot abbreviation before its final dot, do not split
     if i + 1 < len(text) and "." in text[i + 1:end]:
@@ -115,6 +130,9 @@ def split_paragraph(text: str, abbrs: set[str] | None = None) -> list[str]:
                 i += 1
                 continue
             end = i + 1
+            if ch in "?!।॥":
+                while end < n and text[end] in "?!।॥":
+                    end += 1
             while end < n and text[end] in _CLOSERS:
                 end += 1
             # Only split if there is actual text remaining in the paragraph

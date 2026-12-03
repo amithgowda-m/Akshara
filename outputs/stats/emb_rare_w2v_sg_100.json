@@ -1,0 +1,15 @@
+{
+  "model": "w2v_sg_100",
+  "model_path": "models\\emb\\w2v_sg_100.kv",
+  "total": 200,
+  "in_vocab": 0,
+  "oov_words": 200,
+  "can_embed": 0,
+  "oov_coverage_pct": 0.0,
+  "root_in_vocab": 200,
+  "root_top10_hits": 0,
+  "root_top10_recall": 0.0,
+  "oov_root_top10_hits": 0,
+  "oov_root_top10_recall": 0.0,
+  "examples": []
+}

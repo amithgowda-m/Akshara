@@ -1,0 +1,1 @@
+kn_unigram_16k.model  # Best trade-off: beats BPE-16k and 250k IndicBERTv2 on fertility (1.6517 vs 1.7058 / 1.6801) with 0.0% UNK, 2x higher morpheme F1 than 32k (0.3099 vs 0.1587), and compact 16k softmax for 4 GB GPU

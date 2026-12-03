@@ -1,0 +1,56 @@
+{
+  "heldout": "data\\final\\heldout.txt",
+  "total_kannada_words": 2302576,
+  "models": {
+    "ws_50k": {
+      "vocab_size": 50000,
+      "fertility": 1.0,
+      "unk_pct": 21.1776
+    },
+    "ws_100k": {
+      "vocab_size": 100000,
+      "fertility": 1.0,
+      "unk_pct": 15.6901
+    },
+    "akshara": {
+      "vocab_size": null,
+      "fertility": 3.713,
+      "unk_pct": 0.0
+    },
+    "kn_bpe_16k": {
+      "vocab_size": 16000,
+      "fertility": 1.7058,
+      "unk_pct": 0.0
+    },
+    "kn_bpe_32k": {
+      "vocab_size": 32000,
+      "fertility": 1.4822,
+      "unk_pct": 0.0
+    },
+    "kn_bpe_8k": {
+      "vocab_size": 8000,
+      "fertility": 2.0553,
+      "unk_pct": 0.0
+    },
+    "kn_unigram_16k": {
+      "vocab_size": 16000,
+      "fertility": 1.6517,
+      "unk_pct": 0.0
+    },
+    "kn_unigram_32k": {
+      "vocab_size": 32000,
+      "fertility": 1.4543,
+      "unk_pct": 0.0
+    },
+    "kn_unigram_8k": {
+      "vocab_size": 8000,
+      "fertility": 2.0112,
+      "unk_pct": 0.0
+    },
+    "indicbert_v2": {
+      "vocab_size": 250000,
+      "fertility": 1.6801,
+      "unk_pct": 0.0
+    }
+  }
+}

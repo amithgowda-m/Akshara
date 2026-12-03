@@ -26,12 +26,18 @@ def test_abbreviations_and_multi_dot():
     assert len(split_paragraph("ಕ್ರಿ.ಶ. ೧೩೩೬ರಲ್ಲಿ ವಿಜಯನಗರ ಸಾಮ್ರಾಜ್ಯ ಸ್ಥಾಪನೆಯಾಯಿತು.", ABBR)) == 1
     assert len(split_paragraph("ಈ ಪುಸ್ತಕದ ಬೆಲೆ ರೂ. ೨೫೦ ಮಾತ್ರ.", ABBR)) == 1
     assert len(split_paragraph("ಬೆಂಗಳೂರಿನಿಂದ ಮೈಸೂರಿಗೆ ಸುಮಾರು ೧೪೫ ಕಿ.ಮೀ. ದೂರವಿದೆ.", ABBR)) == 1
+    assert len(split_paragraph("ಟೊಮೆಟೊ 35ರೂ. ನಿಂದ 40ರೂ. ವರೆಗೆ ಮಾರಾಟವಾಗುತ್ತಿದೆ.", ABBR)) == 1
+    assert len(split_paragraph("ಶೇ. 50ರಷ್ಟು ಮಂದಿ ಗ್ರಾ.ಪಂ. ಸಭೆಗೆ ಬಂದಿದ್ದರು.", ABBR)) == 1
 
 
 def test_initials_not_split():
     assert len(split_paragraph("ಎಚ್.ಡಿ. ದೇವೇಗೌಡ ಅವರು ಭಾರತದ ಪ್ರಧಾನಮಂತ್ರಿಯಾಗಿದ್ದರು.", ABBR)) == 1
     assert len(split_paragraph("ಎಸ್.ಎಂ. ಕೃಷ್ಣ ಅವರು ಮುಖ್ಯಮಂತ್ರಿಯಾಗಿದ್ದರು.", ABBR)) == 1
     assert len(split_paragraph("ಎ. ಆರ್. ರೆಹಮಾನ್ ಸಂಗೀತ ನೀಡಿದರು.", ABBR)) == 1
+    assert len(split_paragraph("ಎಚ್. ವಿಶ್ವನಾಥ್ ಆಗಮಿಸಿದರು.", ABBR)) == 1
+    assert len(split_paragraph("ಆರ್. ಕೆಲ್ಲಿ ಹಾಡಿದರು.", ABBR)) == 1
+    assert len(split_paragraph("-ಟಿ.ಪಿ. ಶೇಷಾ, ಮುಖ್ಯಅಧೀಕ್ಷಕ", ABBR)) == 1
+    assert split_paragraph("ಏನಂತೀರ!!?? ಹೇಳಿ.", ABBR) == ["ಏನಂತೀರ!!??", "ಹೇಳಿ."]
 
 
 def test_two_akshara_word_still_splits():

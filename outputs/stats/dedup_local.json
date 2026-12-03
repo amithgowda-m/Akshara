@@ -1,0 +1,42 @@
+{
+ "sources": {
+  "wiki": {
+   "paragraphs_in": 382099,
+   "kept": 359703,
+   "duplicates": 22396,
+   "duplicate_pct": 5.861
+  },
+  "indiccorp2": {
+   "paragraphs_in": 2675746,
+   "kept": 2635564,
+   "duplicates": 40182,
+   "duplicate_pct": 1.502
+  },
+  "sangraha_v": {
+   "paragraphs_in": 1295198,
+   "kept": 1228447,
+   "duplicates": 66751,
+   "duplicate_pct": 5.154
+  },
+  "sangraha_u": {
+   "paragraphs_in": 1115920,
+   "kept": 1043668,
+   "duplicates": 72252,
+   "duplicate_pct": 6.475
+  }
+ },
+ "duplicates_by_pair": {
+  "sangraha_v<-sangraha_v": 40581,
+  "indiccorp2<-wiki": 38380,
+  "sangraha_u<-sangraha_v": 35329,
+  "sangraha_u<-indiccorp2": 25567,
+  "sangraha_v<-indiccorp2": 24830,
+  "wiki<-wiki": 22396,
+  "sangraha_u<-sangraha_u": 6801,
+  "sangraha_u<-wiki": 4555,
+  "indiccorp2<-indiccorp2": 1802,
+  "sangraha_v<-wiki": 1340
+ },
+ "paragraphs_kept": 5267382,
+ "duplicates_removed": 201581
+}

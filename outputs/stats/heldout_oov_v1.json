@@ -1,0 +1,40 @@
+{
+  "tag": "v1",
+  "train_types": 4946140,
+  "heldout_tokens": 16158205,
+  "full_vocab_oov_pct": 2.1963,
+  "curve": [
+    {
+      "vocab_size": 1000,
+      "oov_pct": 62.5264
+    },
+    {
+      "vocab_size": 5000,
+      "oov_pct": 42.1864
+    },
+    {
+      "vocab_size": 10000,
+      "oov_pct": 33.3313
+    },
+    {
+      "vocab_size": 25000,
+      "oov_pct": 22.914
+    },
+    {
+      "vocab_size": 50000,
+      "oov_pct": 16.6651
+    },
+    {
+      "vocab_size": 100000,
+      "oov_pct": 11.8943
+    },
+    {
+      "vocab_size": 250000,
+      "oov_pct": 7.5208
+    },
+    {
+      "vocab_size": 500000,
+      "oov_pct": 5.337
+    }
+  ]
+}

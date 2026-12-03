@@ -1,0 +1,13 @@
+{
+  "name": "gpt_6l_6h_384d",
+  "arch": "gpt",
+  "params": 16819968,
+  "data_version": "v1",
+  "vocab_size": 16000,
+  "heldout_tokens_eval": 4672640,
+  "heldout_chars": 19782415,
+  "perplexity": 1839.7574,
+  "bpc": 2.5617,
+  "best_val_loss": 7.5178,
+  "device": "cuda"
+}

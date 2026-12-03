@@ -1,0 +1,19 @@
+# Format check 2026-12-03T09:36:13Z
+
+## data/final/corpus_v0.txt
+file:          Unicode text, UTF-8 text, with very long lines (853)
+BOM:           no
+CRLF lines:    0 of 8942713
+invalid UTF-8 lines: 0
+non-NFC lines: 274198  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (853)
+wc -l -w -c:      8942713   34756706 3895173918
+
+## data/final/corpus_v1.txt
+file:          Unicode text, UTF-8 text, with very long lines (962)
+BOM:           no
+CRLF lines:    0 of 8264318
+invalid UTF-8 lines: 0
+non-NFC lines: 0  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (962)
+wc -l -w -c:      8264318   31229581 3706211312

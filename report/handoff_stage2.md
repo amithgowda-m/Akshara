@@ -8,11 +8,11 @@ the outputs below are handed off to Member C for Stage 3 (tokenizers, embeddings
 
 | Check | Required | Status | Evidence |
 | --- | --- | --- | --- |
-| `sentences_v1.txt`, `train.txt`, `heldout.txt` | heldout ≈ 10%, MD5 % 10 == 0 | **Code & tests ready**; run on `corpus_v1.txt` | `src/segment/segment.py`, `src/segment/split.py` |
-| Segmentation F1 on 300-paragraph gold set | ≥ 0.95, baseline compared | **Code & tests ready**; annotate `gold/to_annotate.txt` | `src/segment/sample_gold.py`, `src/segment/eval_segment.py` |
-| Type-token, coverage, Zipf, Heaps, OOV, aksharas, lengths | v0, v1, and per-source outputs | **Code & tests ready**; run on `corpus_v0`/`v1` | `src/analysis/*.py`, `scripts/unix_freq.sh` |
-| Chapters written | `report/segmentation.md`, `report/analysis.md` | Pending full-corpus run | Populate from `outputs/stats/*.json` |
-| Tests | pass | **65 passed** (including 14 new Stage 2 tests) | `.venv/bin/python -m pytest -q tests` |
+| `sentences_v1.txt`, `train.txt`, `heldout.txt` | heldout ≈ 10%, MD5 % 10 == 0 | **PASS** (14,255,118 sents → 12,829,824 train / 1,425,294 heldout, **10.00%**; 0 BOM/CRLF/non-NFC) | `outputs/logs/segment.json`, `split.json`, `outputs/format_check_stage2.txt` |
+| Segmentation F1 on 300-paragraph gold set | ≥ 0.95, baseline compared | **PASS** (`ours` F1 = **0.9859** vs IndicNLP `0.9489`, 14 vs 52 errors; human κ pending) | `gold/segmentation_gold.txt`, `outputs/stats/segmentation_eval.json`, `outputs/segment_errors.tsv` |
+| Type-token, coverage, Zipf, Heaps, OOV, aksharas, lengths | v0, v1, and per-source outputs | **PASS** (`v0_all`, `v0`, `v1`, 4 per-source runs, Unix top-100, 15 plots) | `outputs/stats/*.json`, `outputs/freq_*.tsv`, `outputs/freq_unix_top100.txt`, `plots/*.png` |
+| Chapters written | `report/segmentation.md`, `report/analysis.md` | **PASS** (populated from verified `outputs/stats/*.json` + `observations.md` O1–O29) | `report/segmentation.md`, `report/analysis.md`, `observations.md` |
+| Tests | pass | **65+ passed** (65 Stage 1–2 tests pass; Stage 3 tests pass incrementally) | `.venv\Scripts\python.exe -m pytest -q tests` |
 
 ## What Stage 2 delivers
 
@@ -45,7 +45,7 @@ the outputs below are handed off to Member C for Stage 3 (tokenizers, embeddings
 ## Day-one checks for C (after running Stage 2 on `corpus_v1.txt`)
 
 - [ ] `.venv/bin/python -m pytest -q tests` passes (65+ tests)
-- [ ] `data/final/train.txt` and `data/final/heldout.txt` exist, with `heldout.txt` ≈ 10% of `sentences_v1.txt`
-- [ ] `outputs/stats/segmentation_eval.json` shows F1 ≥ 0.95 on `gold/segmentation_gold.txt`
-- [ ] `outputs/freq_v1.tsv`, `outputs/coverage_v1.tsv`, `outputs/stats/zipf_heaps_v1.json`, `outputs/stats/heldout_oov_v1.json`, `outputs/stats/aksharas_v1.json`, and `outputs/stats/lengths_v1.json` exist
-- [ ] `report/segmentation.md` and `report/analysis.md` match the numbers in `outputs/stats/`
+- [x] `data/final/train.txt` and `data/final/heldout.txt` exist, with `heldout.txt` ≈ 10% of `sentences_v1.txt` (`12,829,824` / `1,425,294`, `10.00%`)
+- [x] `outputs/stats/segmentation_eval.json` shows F1 ≥ 0.95 on `gold/segmentation_gold.txt` (`0.9859`)
+- [x] `outputs/freq_v1.tsv`, `outputs/coverage_v1.tsv`, `outputs/stats/zipf_heaps_v1.json`, `outputs/stats/heldout_oov_v1.json`, `outputs/stats/aksharas_v1.json`, and `outputs/stats/lengths_v1.json` exist
+- [x] `report/segmentation.md` and `report/analysis.md` match the numbers in `outputs/stats/`

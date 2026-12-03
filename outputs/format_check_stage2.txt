@@ -1,0 +1,28 @@
+# Format check 2026-12-03T11:10:32Z
+
+## data/final/sentences_v1.txt
+file:          Unicode text, UTF-8 text, with very long lines (338)
+BOM:           no
+CRLF lines:    0 of 14255118
+invalid UTF-8 lines: 0
+non-NFC lines: 0  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (338)
+wc -l -w -c:     14255118   30789894 3643111940
+
+## data/final/train.txt
+file:          Unicode text, UTF-8 text, with very long lines (338)
+BOM:           no
+CRLF lines:    0 of 12829824
+invalid UTF-8 lines: 0
+non-NFC lines: 0  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (338)
+wc -l -w -c:     12829824   27713405 3278843168
+
+## data/final/heldout.txt
+file:          Unicode text, UTF-8 text, with very long lines (425)
+BOM:           no
+CRLF lines:    0 of 1425294
+invalid UTF-8 lines: 0
+non-NFC lines: 0  (normalized later by cleaning rule 3; v0 stays raw)
+after:         Unicode text, UTF-8 text, with very long lines (425)
+wc -l -w -c:     1425294   3076489 364268772

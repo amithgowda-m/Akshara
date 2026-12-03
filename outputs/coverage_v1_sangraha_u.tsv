@@ -1,0 +1,13 @@
+metric	value
+target_pct_10	34
+target_pct_25	286
+target_pct_50	2482
+target_pct_75	17917
+target_pct_90	108508
+target_pct_95	334818
+target_pct_99	1371867
+top_n_100	15.9691
+top_n_1000	38.5782
+top_n_10000	68.1209
+top_n_50000	84.7736
+top_n_100000	89.5258
