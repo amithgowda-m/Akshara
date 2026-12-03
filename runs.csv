@@ -149,18 +149,6 @@ date,member,component,model,config_file,data_version,split,metric,value,seed,not
 2026-12-04,D,classify,tfidf_linsvc,,indicnlp_news,dev,macro_f1,0.9802,42,train_rows=1829
 2026-12-04,D,classify,tfidf_linsvc,,indicnlp_news,test,accuracy,0.9842,42,train_rows=1829
 2026-12-04,D,classify,tfidf_linsvc,,indicnlp_news,test,macro_f1,0.9841,42,train_rows=1829
-2026-12-04,D,ner,gazetteer,,naamapadam,test,entity_f1,0.2389,42,sents=1003
-2026-12-04,D,ner,gazetteer,,naamapadam,test,f1_per,0.0515,42,sents=1003
-2026-12-04,D,ner,gazetteer,,naamapadam,test,f1_loc,0.349,42,sents=1003
-2026-12-04,D,ner,gazetteer,,naamapadam,test,f1_org,0.4169,42,sents=1003
-2026-12-04,D,ner,crf,,naamapadam,test,entity_f1,0.6934,42,sents=1003
-2026-12-04,D,ner,crf,,naamapadam,test,f1_per,0.7465,42,sents=1003
-2026-12-04,D,ner,crf,,naamapadam,test,f1_loc,0.6599,42,sents=1003
-2026-12-04,D,ner,crf,,naamapadam,test,f1_org,0.6281,42,sents=1003
-2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,entity_f1,0.6524,42,sents=1003
-2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_per,0.7033,42,sents=1003
-2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_loc,0.6078,42,sents=1003
-2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_org,0.6034,42,sents=1003
 2026-12-04,D,embeddings,w2v_sg_300_local,,local-small,analogy_kn,analogy_top1,0.0907,42,local-small 3M tokens
 2026-12-04,D,embeddings,w2v_sg_300_local,,local-small,analogy_kn,analogy_top5,0.2279,42,local-small 3M tokens
 2026-12-04,D,embeddings,w2v_sg_300_local,,local-small,rare_words_kn,rare_oov_coverage_pct,0.0,42,local-small 3M tokens
@@ -221,10 +209,6 @@ date,member,component,model,config_file,data_version,split,metric,value,seed,not
 2026-12-04,D,classify,bilstm_fasttext_tuned,,indicnlp_news,test,macro_f1,0.9757,43,"emb=fasttext,freeze=False"
 2026-12-04,D,classify,bilstm_fasttext_tuned,,indicnlp_news,test,accuracy,0.9714,44,"emb=fasttext,freeze=False"
 2026-12-04,D,classify,bilstm_fasttext_tuned,,indicnlp_news,test,macro_f1,0.9712,44,"emb=fasttext,freeze=False"
-2026-12-04,D,ner,bilstm_crf,,naamapadam,test,entity_f1,0.743,42,emb=ft_sg_300.bin
-2026-12-04,D,ner,bilstm_crf,,naamapadam,test,f1_per,0.8117,42,emb=ft_sg_300.bin
-2026-12-04,D,ner,bilstm_crf,,naamapadam,test,f1_loc,0.7019,42,emb=ft_sg_300.bin
-2026-12-04,D,ner,bilstm_crf,,naamapadam,test,f1_org,0.6555,42,emb=ft_sg_300.bin
 2026-12-04,D,classify,tfidf_logreg,,indicsentiment,dev,accuracy,0.8783,42,train_rows=922
 2026-12-04,D,classify,tfidf_logreg,,indicsentiment,dev,macro_f1,0.8782,42,train_rows=922
 2026-12-04,D,classify,tfidf_logreg,,indicsentiment,test,accuracy,0.8783,42,train_rows=922
@@ -259,3 +243,23 @@ date,member,component,model,config_file,data_version,split,metric,value,seed,not
 2026-12-04,D,classify,bilstm_fasttext_frozen,,indicsentiment,test,macro_f1,0.7415,43,"emb=fasttext,freeze=True"
 2026-12-04,D,classify,bilstm_fasttext_frozen,,indicsentiment,test,accuracy,0.7739,44,"emb=fasttext,freeze=True"
 2026-12-04,D,classify,bilstm_fasttext_frozen,,indicsentiment,test,macro_f1,0.7739,44,"emb=fasttext,freeze=True"
+2026-12-04,D,ner,gazetteer,,naamapadam,test,entity_f1,0.2389,42,sents=1003
+2026-12-04,D,ner,gazetteer,,naamapadam,test,f1_per,0.0515,42,sents=1003
+2026-12-04,D,ner,gazetteer,,naamapadam,test,f1_loc,0.349,42,sents=1003
+2026-12-04,D,ner,gazetteer,,naamapadam,test,f1_org,0.4169,42,sents=1003
+2026-12-04,D,ner,crf,,naamapadam,test,entity_f1,0.6934,42,sents=1003
+2026-12-04,D,ner,crf,,naamapadam,test,f1_per,0.7465,42,sents=1003
+2026-12-04,D,ner,crf,,naamapadam,test,f1_loc,0.6599,42,sents=1003
+2026-12-04,D,ner,crf,,naamapadam,test,f1_org,0.6281,42,sents=1003
+2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,entity_f1,0.6524,42,sents=1003
+2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_per,0.7033,42,sents=1003
+2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_loc,0.6078,42,sents=1003
+2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_org,0.6034,42,sents=1003
+2026-12-04,D,ner,bilstm_crf,,naamapadam,test,entity_f1,0.7425,42,sents=1003
+2026-12-04,D,ner,bilstm_crf,,naamapadam,test,f1_per,0.8104,42,sents=1003
+2026-12-04,D,ner,bilstm_crf,,naamapadam,test,f1_loc,0.6992,42,sents=1003
+2026-12-04,D,ner,bilstm_crf,,naamapadam,test,f1_org,0.6587,42,sents=1003
+2026-12-04,D,ner,indicbert_v2_ner,,naamapadam,test,entity_f1,0.8015,42,sents=1003
+2026-12-04,D,ner,indicbert_v2_ner,,naamapadam,test,f1_per,0.8908,42,sents=1003
+2026-12-04,D,ner,indicbert_v2_ner,,naamapadam,test,f1_loc,0.7818,42,sents=1003
+2026-12-04,D,ner,indicbert_v2_ner,,naamapadam,test,f1_org,0.6556,42,sents=1003

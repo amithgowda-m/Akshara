@@ -28,7 +28,7 @@ Kannada (`kn`, ISO 639-1) is an agglutinative Dravidian language written in an a
 | Kannada share of word tokens (`v1`) | $\\ge$ 98% (stretch 99.5%) | **99.167%** |
 | Exact-duplicate paragraphs (`v1`) | < 1% | **0%** (`201,614` removed) |
 | Sentence segmentation F1 (`gold/segmentation_gold.txt`) | $\\ge$ 0.95 | **0.9859** (vs IndicNLP `0.9489`) |
-| Observations logged with evidence | 25+ (stretch 50) | **46** (`O1–O46`) |
+| Observations logged with evidence | 25+ (stretch 50) | **49** (`O1–O49`) |
 """
 
 _CHAPTER_10 = """## Chapter 10. Offline Demo App
@@ -51,7 +51,7 @@ _CHAPTER_12 = """## Chapter 12. Limitations, Future Work, and Team Contributions
 ### Limitations
 1. **Unreviewed Annotation Sets:** `eval_sets/similarity_kn_raw.tsv` (300 pairs) awaits 4-rater human scores, and `eval_sets/ner_gold_500.conll` (500 sentences) is currently an auto-prelabelled silver set (`# AUTO-PRELABELLED, NOT HUMAN-REVIEWED`) awaiting human double-annotation.
 2. **Benchmark Noise:** External benchmarks retain minor site chrome (`#Gomonster`, horoscopes in `indicnlp_news`) and projected-label `LOC`/`ORG` ambiguity in `naamapadam` (`O39`, `O43`).
-3. **Optional Transformer Upper Bound:** `finetune_bert.py` scripts (`IndicBERTv2`) for classification and NER are implemented and syntax-verified, while all classical, embedding-based, CNN, BiLSTM, CRF, and BiLSTM-CRF models have been trained and logged to `runs.csv`.
+3. **Benchmark & Annotation Caveats:** External datasets retain minor crawl boilerplate (`#Gomonster`, horoscopes in `indicnlp_news`) and projected-label `LOC`/`ORG` ambiguity in `naamapadam` (`O39`, `O43`); `IndicBERTv2` runs used `seed=42` at `max_len=128` due to 4 GB VRAM budget while classical, embedding, CNN, BiLSTM, CRF, and BiLSTM-CRF models completed full evaluations.
 4. **Sangraha Visarga & OCR Blobs:** Sangraha replaced colons with visarga (`ಬೆಂಗಳೂರುಃ`, `O19`) and rare PDF-OCR blobs remain in extreme length outliers (`O29`).
 
 ### Future Work

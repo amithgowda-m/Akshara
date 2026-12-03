@@ -156,6 +156,8 @@ def lm_predict_tab(prompt: str, mode: str = "next_words", model: str = "gpt_6l_6
         if mode == "next_words":
             preds = next_words(prompt, k=5, model=model)
             return "\n".join(f"{i}. `{tok}` (`{p:.4f}`)" for i, (tok, p) in enumerate(preds, 1)) or "No predictions."
+        if model.startswith("ngram"):
+            return "Statistical `ngram_subword` supports `next_words`; switch to a neural checkpoint (`gpt_6l_6h_384d_v1` / `lstm_2x512_v1`) for `generate` or neural `bpc`."
         if mode == "generate":
             return generate(prompt, max_new_tokens=40, temperature=0.8, model=model)
         val = bpc(prompt, model=model)
@@ -254,21 +256,22 @@ def build_demo():
         with gr.Tab("5. Language Model"):
             lm_in = gr.Textbox(label="Kannada Prefix / Sentence", value="ಬೆಂಗಳೂರಿನಲ್ಲಿ ಇಂದು")
             lm_mode = gr.Radio(["next_words", "generate", "bpc"], value="next_words", label="Mode")
-            lm_m = gr.Dropdown(["gpt_6l_6h_384d_v1", "lstm_2x512_v1", "ngram_subword"], value="gpt_6l_6h_384d_v1", label="Model")
+            lm_default = "gpt_6l_6h_384d_v1" if (ROOT / "models" / "lm" / "gpt_6l_6h_384d_v1").exists() else "ngram_subword"
+            lm_m = gr.Dropdown(["ngram_subword", "gpt_6l_6h_384d_v1", "lstm_2x512_v1"], value=lm_default, label="Model")
             lm_btn = gr.Button("Run LM")
             lm_out = gr.Markdown()
             lm_btn.click(lm_predict_tab, inputs=[lm_in, lm_mode, lm_m], outputs=lm_out)
 
         with gr.Tab("6. Classifier"):
             clf_in = gr.Textbox(label="Kannada News Text", value="ಭಾರತ ತಂಡವು ಕ್ರಿಕೆಟ್ ಪಂದ್ಯದಲ್ಲಿ ಭರ್ಜರಿ ಜಯ ಸಾಧಿಸಿದೆ.", lines=3)
-            clf_m = gr.Dropdown(["best", "indicnlp_news_tfidf_linsvc", "indicnlp_news_tfidf_logreg"], value="best", label="Classifier")
+            clf_m = gr.Dropdown(["best", "indicnlp_news_tfidf_linsvc", "indicnlp_news_tfidf_logreg", "indicnlp_news_indicbertv2_s42", "indicnlp_news_cnn_random_tuned_s42", "indicnlp_news_bilstm_fasttext_tuned_s42"], value="best", label="Classifier")
             clf_btn = gr.Button("Classify")
             clf_out = gr.Label(label="Predicted Category")
             clf_btn.click(classify_tab, inputs=[clf_in, clf_m], outputs=clf_out)
 
         with gr.Tab("7. NER"):
             ner_in = gr.Textbox(label="Kannada Sentence", value="ಬೆಂಗಳೂರಿನಲ್ಲಿ ಇಸ್ರೋ ವಿಜ್ಞಾನಿಗಳ ಸಭೆ ನಡೆಯಿತು.")
-            ner_m = gr.Dropdown(["crf", "crf_no_suffix", "gazetteer", "bilstm_crf"], value="crf", label="NER Model")
+            ner_m = gr.Dropdown(["bilstm_crf", "crf", "indicbert_v2", "crf_no_suffix", "gazetteer"], value="bilstm_crf" if (ROOT / "models" / "ner" / "bilstm_crf").exists() else "crf", label="NER Model")
             ner_btn = gr.Button("Tag Entities")
             ner_hi = gr.HighlightedText(label="Entities (PER / LOC / ORG)")
             ner_md = gr.Markdown()
