@@ -141,6 +141,8 @@ def read_conll(path: Path) -> tuple[list[list[str]], list[list[str]]]:
     cur_tags: list[str] = []
     for line in read_lines(path):
         s = line.strip()
+        if s.startswith("#"):
+            continue
         if not s:
             if cur_toks:
                 sents_tokens.append(cur_toks)
@@ -189,3 +191,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+

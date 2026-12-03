@@ -149,7 +149,16 @@ def train_crf(
             "train_sents": len(train_toks),
             "test_sents": len(test_toks),
             "overall_f1": overall_f1,
-            "per_type": {k: rep[k] for k in ("PER", "LOC", "ORG") if k in rep},
+            "per_type": {
+                k: {
+                    "precision": round(float(rep[k]["precision"]), 4),
+                    "recall": round(float(rep[k]["recall"]), 4),
+                    "f1": round(float(rep[k]["f1-score"]), 4),
+                    "support": int(rep[k]["support"]),
+                }
+                for k in ("PER", "LOC", "ORG")
+                if k in rep
+            },
             "seed": seed,
         }
         (out_dir / "config.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -222,3 +231,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+

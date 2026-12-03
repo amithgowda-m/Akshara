@@ -1,0 +1,89 @@
+{
+  "dataset": "naamapadam",
+  "test_path": "data\\final\\ner\\naamapadam\\test.conll",
+  "sentences": 1003,
+  "best_model": "crf",
+  "models": {
+    "gazetteer": {
+      "precision": 0.7613,
+      "recall": 0.1417,
+      "entity_f1": 0.2389,
+      "per_type": {
+        "PER": {
+          "precision": 0.3778,
+          "recall": 0.0276,
+          "f1": 0.0515,
+          "support": 615
+        },
+        "LOC": {
+          "precision": 0.7946,
+          "recall": 0.2236,
+          "f1": 0.349,
+          "support": 398
+        },
+        "ORG": {
+          "precision": 0.9186,
+          "recall": 0.2696,
+          "f1": 0.4169,
+          "support": 293
+        }
+      }
+    },
+    "crf": {
+      "precision": 0.7641,
+      "recall": 0.6348,
+      "entity_f1": 0.6934,
+      "per_type": {
+        "PER": {
+          "precision": 0.8138,
+          "recall": 0.6894,
+          "f1": 0.7465,
+          "support": 615
+        },
+        "LOC": {
+          "precision": 0.7875,
+          "recall": 0.5678,
+          "f1": 0.6599,
+          "support": 398
+        },
+        "ORG": {
+          "precision": 0.6462,
+          "recall": 0.6109,
+          "f1": 0.6281,
+          "support": 293
+        }
+      }
+    },
+    "crf_no_suffix": {
+      "precision": 0.779,
+      "recall": 0.5613,
+      "entity_f1": 0.6524,
+      "per_type": {
+        "PER": {
+          "precision": 0.8217,
+          "recall": 0.6146,
+          "f1": 0.7033,
+          "support": 615
+        },
+        "LOC": {
+          "precision": 0.7935,
+          "recall": 0.4925,
+          "f1": 0.6078,
+          "support": 398
+        },
+        "ORG": {
+          "precision": 0.6795,
+          "recall": 0.5427,
+          "f1": 0.6034,
+          "support": 293
+        }
+      }
+    }
+  },
+  "error_breakdown": {
+    "missed_entity": 574,
+    "false_positive": 183,
+    "type_confusion": 81,
+    "boundary_mismatch": 62
+  }
+}
