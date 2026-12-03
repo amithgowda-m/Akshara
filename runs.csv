@@ -161,3 +161,15 @@ date,member,component,model,config_file,data_version,split,metric,value,seed,not
 2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_per,0.7033,42,sents=1003
 2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_loc,0.6078,42,sents=1003
 2026-12-04,D,ner,crf_no_suffix,,naamapadam,test,f1_org,0.6034,42,sents=1003
+2026-12-04,D,embeddings,w2v_sg_300_local,,local-small,analogy_kn,analogy_top1,0.0907,42,local-small 3M tokens
+2026-12-04,D,embeddings,w2v_sg_300_local,,local-small,analogy_kn,analogy_top5,0.2279,42,local-small 3M tokens
+2026-12-04,D,embeddings,w2v_sg_300_local,,local-small,rare_words_kn,rare_oov_coverage_pct,0.0,42,local-small 3M tokens
+2026-12-04,D,embeddings,w2v_sg_300_local,,local-small,rare_words_kn,rare_root_top10_recall,0.0,42,local-small 3M tokens
+2026-12-04,D,embeddings,w2v_cbow_300_local,,local-small,analogy_kn,analogy_top1,0.0619,42,local-small 3M tokens
+2026-12-04,D,embeddings,w2v_cbow_300_local,,local-small,analogy_kn,analogy_top5,0.1338,42,local-small 3M tokens
+2026-12-04,D,embeddings,w2v_cbow_300_local,,local-small,rare_words_kn,rare_oov_coverage_pct,0.0,42,local-small 3M tokens
+2026-12-04,D,embeddings,w2v_cbow_300_local,,local-small,rare_words_kn,rare_root_top10_recall,0.0,42,local-small 3M tokens
+2026-12-04,D,embeddings,ft_sg_300_local,,local-small,analogy_kn,analogy_top1,0.4199,42,local-small 3M tokens
+2026-12-04,D,embeddings,ft_sg_300_local,,local-small,analogy_kn,analogy_top5,0.5861,42,local-small 3M tokens
+2026-12-04,D,embeddings,ft_sg_300_local,,local-small,rare_words_kn,rare_oov_coverage_pct,100.0,42,local-small 3M tokens
+2026-12-04,D,embeddings,ft_sg_300_local,,local-small,rare_words_kn,rare_root_top10_recall,0.185,42,local-small 3M tokens

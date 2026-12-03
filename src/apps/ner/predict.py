@@ -4,7 +4,7 @@ from pathlib import Path
 
 import joblib
 
-from ...common.kannada import normalize
+from ...common.kannada import aksharas, normalize
 from ...common.tokenizer import tokenize
 from .crf import sent_to_features
 from .gazetteer import tag_tokens_gazetteer
@@ -12,6 +12,10 @@ from .gazetteer import tag_tokens_gazetteer
 ROOT = Path(__file__).resolve().parents[3]
 NER_DIR = ROOT / "models" / "ner"
 _CACHE: dict[Path, dict] = {}
+
+
+def _is_ner_dir(p: Path) -> bool:
+    return p.is_dir() and ((p / "model.joblib").exists() or (p / "best.pt").exists())
 
 
 def _resolve_ner_dir(model: str = "crf", ner_dir: Path | None = None) -> Path | None:
@@ -22,7 +26,7 @@ def _resolve_ner_dir(model: str = "crf", ner_dir: Path | None = None) -> Path | 
         best_dir = None
         best_f1 = -1.0
         for p in sorted(ner_dir.iterdir()):
-            if not p.is_dir() or not (p / "model.joblib").exists():
+            if not _is_ner_dir(p):
                 continue
             cfg_p = p / "config.json"
             score = 0.0
@@ -34,10 +38,10 @@ def _resolve_ner_dir(model: str = "crf", ner_dir: Path | None = None) -> Path | 
         return best_dir
 
     cand = Path(model)
-    if cand.is_dir() and (cand / "model.joblib").exists():
+    if _is_ner_dir(cand):
         return cand
     named = ner_dir / model
-    if named.is_dir() and (named / "model.joblib").exists():
+    if _is_ner_dir(named):
         return named
     return None
 
@@ -45,6 +49,22 @@ def _resolve_ner_dir(model: str = "crf", ner_dir: Path | None = None) -> Path | 
 def _load_crf_bundle(mdir: Path) -> dict:
     if mdir not in _CACHE:
         _CACHE[mdir] = joblib.load(mdir / "model.joblib")
+    return _CACHE[mdir]
+
+
+def _load_bilstm_crf(mdir: Path) -> dict:
+    if mdir not in _CACHE:
+        import torch
+        from .bilstm_crf import build_bilstm_crf
+
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        ck = torch.load(mdir / "best.pt", map_location=device, weights_only=False)
+        cfg = ck["config"]
+        voc = json.loads((mdir / "vocab.json").read_text(encoding="utf-8"))
+        net = build_bilstm_crf(cfg)
+        net.load_state_dict(ck["model"])
+        net.to(device).eval()
+        _CACHE[mdir] = {"kind": "bilstm_crf", "net": net, "cfg": cfg, "voc": voc, "device": device}
     return _CACHE[mdir]
 
 
@@ -65,10 +85,31 @@ def tag(text: str, model: str = "crf", ner_dir: Path | None = None) -> list[tupl
         print("model not trained yet")
         return []
 
-    bundle = _load_crf_bundle(mdir)
-    crf = bundle["crf"]
-    use_suffix = bool(bundle.get("use_suffix", True))
-    use_gaz = bool(bundle.get("use_gazetteer", True))
-    feats = sent_to_features(tokens, use_suffix=use_suffix, use_gazetteer=use_gaz)
-    pred_tags = crf.predict_single(feats)
-    return list(zip(tokens, pred_tags))
+    if (mdir / "model.joblib").exists():
+        bundle = _load_crf_bundle(mdir)
+        crf = bundle["crf"]
+        use_suffix = bool(bundle.get("use_suffix", True))
+        use_gaz = bool(bundle.get("use_gazetteer", True))
+        feats = sent_to_features(tokens, use_suffix=use_suffix, use_gazetteer=use_gaz)
+        pred_tags = crf.predict_single(feats)
+        return list(zip(tokens, pred_tags))
+
+    import torch
+    from .bilstm_crf import ID2TAG
+
+    b = _load_bilstm_crf(mdir)
+    w_voc = b["voc"]["word_vocab"]
+    c_voc = b["voc"]["char_vocab"]
+    max_w = int(b["cfg"].get("max_word_len", 16))
+    device = b["device"]
+    L = len(tokens)
+    ws = torch.tensor([[w_voc.get(normalize(t), 1) for t in tokens]], dtype=torch.long, device=device)
+    cs = torch.zeros((1, L, max_w), dtype=torch.long, device=device)
+    for j, t in enumerate(tokens):
+        aks = aksharas(normalize(t))[:max_w]
+        for k, a in enumerate(aks):
+            cs[0, j, k] = c_voc.get(a, 1)
+    ms = torch.ones((1, L), dtype=torch.bool, device=device)
+    with torch.no_grad():
+        path = b["net"].predict(ws, cs, ms)[0]
+    return list(zip(tokens, [ID2TAG[idx] for idx in path]))
