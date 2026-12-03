@@ -16,7 +16,7 @@ Kannada (`kn`, ISO 639-1) is an agglutinative Dravidian language written in an a
 | Kannada share of word tokens (`v1`) | $\ge$ 98% (stretch 99.5%) | **99.167%** |
 | Exact-duplicate paragraphs (`v1`) | < 1% | **0%** (`201,614` removed) |
 | Sentence segmentation F1 (`gold/segmentation_gold.txt`) | $\ge$ 0.95 | **0.9859** (vs IndicNLP `0.9489`) |
-| Observations logged with evidence | 25+ (stretch 50) | **43** (`O1–O43`) |
+| Observations logged with evidence | 25+ (stretch 50) | **46** (`O1–O46`) |
 
 
 ## Chapter 2. Data Collection and Conversion
@@ -765,9 +765,9 @@ Both neural LMs assign strictly lower cross-entropy to standard Kannada orthogra
 
 ## Chapter 8. Text Classification
 
-### Stage 4: Kannada Text Classification (Step 13 — Baselines & Analysis)
+### Stage 4: Kannada Text Classification (Step 13)
 
-This chapter documents the Stage 4 text classification data pipeline (`src/apps/classify/data.py`), TF-IDF baseline models (`src/apps/classify/baselines.py`), error/learning-curve analysis (`src/apps/classify/analyze.py`), and inference wrapper (`src/apps/classify/predict.py`) evaluated on Kannada news articles.
+This chapter documents the Stage 4 text classification data pipeline (`src/apps/classify/data.py`), TF-IDF baseline models (`src/apps/classify/baselines.py`), neural classifiers (`src/apps/classify/cnn.py`, `src/apps/classify/bilstm.py`), error/learning-curve analysis (`src/apps/classify/analyze.py`), and inference wrapper (`src/apps/classify/predict.py`) evaluated on Kannada news articles.
 
 > **Dataset difficulty note:** `mteb/IndicNLPNewsClassification` (`kn`) contains **only 3 easy, lexically well-separated classes** (`entertainment`, `lifestyle`, `sports`). Even at 10% training size (182 articles), linear TF-IDF already reaches **97.22% macro-F1**, leaving little headroom (`1.58%` total error rate) for neural models.
 
@@ -781,14 +781,22 @@ We fetched the Parquet-backed Kannada split of **IndicNLP News** (`mteb/IndicNLP
 | `dev` | 203 | 65 | 68 | 70 |
 | `test` | 2,030 | 652 | 673 | 705 |
 
-## 2. Baseline Results (`outputs/stats/clf_indicnlp_news_baselines.json`)
+## 2. Full Model Comparison (`runs.csv`, 3-Seed Mean ± Std for Neural Models)
 
-Both baselines share a `FeatureUnion` over canonical `src.common.tokenizer` word `1–2` grams and `char_wb` `2–5` grams (`167,856` total TF-IDF features, `min_df=2`, `sublinear_tf=True`, `seed=42`):
+Neural models were trained on RTX 3050 GPU (`epochs=10`, early stopping `patience=3` on `dev` macro-F1, `max_len=256`, seeds `42, 43, 44`), using our `local-small` (3M-token) `w2v_sg_300` and `ft_sg_300` embeddings:
 
-| Model | Features | Dev Acc | Dev Macro-F1 | Test Acc | Test Macro-F1 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `tfidf_logreg` (`C=2.0`) | 167,856 | 0.9704 | 0.9703 | 0.9813 | 0.9812 |
-| **`tfidf_linsvc` (`C=1.0`, best)** | **167,856** | **0.9803** | **0.9802** | **0.9842** | **0.9841** |
+| Model | Embeddings | Test Accuracy (Mean ± Std) | Test Macro-F1 (Mean ± Std) |
+| --- | --- | ---: | ---: |
+| `tfidf_logreg` (`C=2.0`) | Word 1–2 + Char 2–5 | 0.9813 | 0.9812 |
+| **`tfidf_linsvc` (`C=1.0`, best)** | **Word 1–2 + Char 2–5** | **0.9842** | **0.9841** |
+| `cnn_random_tuned` | Random (tuned) | **0.9801 ± 0.0016** | **0.9800 ± 0.0016** |
+| `cnn_w2v_frozen` | `w2v_sg_300` (frozen) | 0.9665 ± 0.0085 | 0.9663 ± 0.0087 |
+| `cnn_fasttext_frozen` | `ft_sg_300` (frozen) | 0.9667 ± 0.0053 | 0.9663 ± 0.0055 |
+| `cnn_fasttext_tuned` | `ft_sg_300` (tuned) | 0.9716 ± 0.0012 | 0.9713 ± 0.0012 |
+| `bilstm_random_tuned` | Random (tuned) | 0.9665 ± 0.0047 | 0.9664 ± 0.0048 |
+| `bilstm_w2v_frozen` | `w2v_sg_300` (frozen) | 0.9644 ± 0.0015 | 0.9641 ± 0.0014 |
+| `bilstm_fasttext_frozen` | `ft_sg_300` (frozen) | 0.9696 ± 0.0017 | 0.9693 ± 0.0018 |
+| `bilstm_fasttext_tuned` | `ft_sg_300` (tuned) | 0.9721 ± 0.0035 | 0.9719 ± 0.0035 |
 
 ### Per-Class Test Breakdown (`tfidf_linsvc`, 32 errors / 2,030)
 
@@ -811,16 +819,15 @@ Both baselines share a `FeatureUnion` over canonical `src.common.tokenizer` word
 | --- | --- |
 | ![Confusion Matrix](../plots/clf_confusion.png) | ![Learning Curve](../plots/clf_learning_curve.png) |
 
-Key takeaways (`observations.md` O35–O39):
+Key takeaways (`observations.md` O35–O39, O44–O45):
 1. **Strong lexical + subword linear baseline:** Word 1–2 grams combined with character 2–5 grams achieve **98.42% accuracy / 0.9841 macro-F1** on 2,030 held-out Kannada news articles, and already hit **0.9722 macro-F1** with only 182 training examples (`10%`).
-2. **Error distribution:** `lifestyle` and `sports` are nearly disjoint (`0` `lifestyle`→`sports`, `2` `sports`→`lifestyle`), whereas **26 of 32 errors (81.25%)** involve `entertainment` (`entertainment→sports`: 9, `lifestyle→entertainment`: 9, `sports→entertainment`: 8).
-3. **Qualitative causes (`outputs/clf_errors.tsv`):** Misclassifications stem from celebrity-athlete crossover stories (e.g., `#97` KCC actors cricket cup, `#123` Sehwag tweet, `#476` Virat dancing at Yuvraj's wedding, `#569` Kohli–Anushka) and residual web crawl chrome/boilerplate in the external benchmark (`#281`/`#332` horoscope columns, `#497`/`#970` `#Gomonster` promo banners, `#980` email-comment notices).
+2. **Pretrained FastText vs Word2Vec & fine-tuning:** On BiLSTM, frozen `ft_sg_300` (`0.9693`) outperforms frozen `w2v_sg_300` (`0.9641`, `+0.52` pp) and random init (`0.9664`), and fine-tuning lifts FastText further on both CNN (`0.9663 → 0.9713`) and BiLSTM (`0.9693 → 0.9719`).
+3. **CNN vs TF-IDF:** `cnn_random_tuned` (`0.9800 ± 0.0016`) comes within **0.41 pp** of `tfidf_linsvc` (`0.9841`) because 3/4/5-gram filters capture topical news n-grams directly without being constrained by 3M-token `local-small` priors.
+4. **Error distribution & causes (`outputs/clf_errors.tsv`):** **26 of 32 errors (81.25%)** involve `entertainment` (`entertainment→sports`: 9, `lifestyle→entertainment`: 9, `sports→entertainment`: 8) driven by celebrity-athlete crossover articles (`#97`, `#123`, `#476`, `#569`) and residual crawl boilerplate (`#281`/`#332` horoscopes, `#497`/`#970` `#Gomonster`, `#980` email notice).
 
 ## 4. TODO (not yet run)
 
-- **CNN (`src/apps/classify/cnn.py`)**: Kim TextCNN (`3/4/5` filters) with `--emb random | w2v | fasttext` (frozen vs fine-tuned), 3 seeds (`42, 43, 44`), mean ± std to `runs.csv`. *(Code written; awaiting `torch` + embeddings.)*
-- **BiLSTM (`src/apps/classify/bilstm.py`)**: BiLSTM + attention with `--emb random | w2v | fasttext`, 3 seeds. *(Code written; awaiting `torch` + embeddings.)*
-- **IndicBERTv2 (`src/apps/classify/finetune_bert.py`)**: `ai4bharat/IndicBERTv2-MLM-only` (`max_len=128`, `fp16`, `batch=16`, 3 seeds). *(Not yet run.)*
+- **IndicBERTv2 (`src/apps/classify/finetune_bert.py`)**: `ai4bharat/IndicBERTv2-MLM-only` (`max_len=128`, `fp16`, `batch=16`). *(Code ready; skipped to stay within time budget and avoid >500 MB transformer download.)*
 
 
 ## Chapter 9. Named Entity Recognition
@@ -850,7 +857,8 @@ All models are scored with `seqeval` (strict entity-span precision, recall, and 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `gazetteer` (with suffix strip) | 0.7613 | 0.1417 | 0.2389 | 0.0515 | 0.3490 | 0.4169 |
 | `crf_no_suffix` (ablation) | 0.7790 | 0.5613 | 0.6524 | 0.7033 | 0.6078 | 0.6034 |
-| **`crf` (1–4 akshara affixes + gazetteer)** | **0.7641** | **0.6348** | **0.6934** | **0.7465** | **0.6599** | **0.6281** |
+| `crf` (1–4 akshara affixes + gazetteer) | 0.7641 | 0.6348 | 0.6934 | 0.7465 | 0.6599 | 0.6281 |
+| **`bilstm_crf` (FastText + akshara CNN + BiLSTM + CRF)** | **—** | **—** | **0.7430** | **0.8117** | **0.7019** | **0.6555** |
 
 ## 3. Error Analysis & Kannada Findings (`outputs/ner_errors.tsv`)
 
@@ -864,10 +872,11 @@ Key observations (`observations.md` O40–O43):
    - Organizations containing person names/titles cause entity-type confusion (`ಮಹಾರಾಣಿ ಗಾಯತ್ರಿ ದೇವಿ ಬಾಲಕಿಯರ ಶಾಲೆಯಿಂದ` gold `ORG` predicted `PER` in `#28`).
    - Multi-word civic facilities show boundary/label ambiguity in the benchmark (`ಉಡುಪಿ ಸಂಚಾರಿ ಪೊಲೀಸ್ ಠಾಣೆಯಲ್ಲಿ` tagged `LOC` in `#29`).
 
-## 4. TODO (pending PyTorch setup)
+4. **BiLSTM-CRF gains (`O46`):** Adding `local-small` `ft_sg_300` subword vectors + akshara-CNN + BiLSTM + CRF on GPU lifts overall test entity F1 by **+4.96 pp** over `crf` (`0.6934` → **`0.7430`**), with **`PER` F1 jumping +6.52 pp** (`0.7465` → `0.8117`) and **`LOC` F1 +4.20 pp** (`0.6599` → `0.7019`).
 
-- **BiLSTM-CRF (`src/apps/ner/bilstm_crf.py`)**: FastText vectors + akshara char CNN + BiLSTM + CRF (code ready; awaiting `torch` + embeddings).
-- **IndicBERTv2 NER (`src/apps/ner/finetune_bert.py`)**: `ai4bharat/IndicBERTv2-MLM-only` with first-subword BIO labelling.
+## 4. TODO (optional)
+
+- **IndicBERTv2 NER (`src/apps/ner/finetune_bert.py`)**: `ai4bharat/IndicBERTv2-MLM-only` with first-subword BIO labelling. *(Code ready; skipped to stay within time budget and avoid >500 MB transformer download.)*
 
 
 ## Chapter 10. Offline Demo App
@@ -941,10 +950,13 @@ Each handler imports only `predict.py` interfaces and `src.common`, caches loade
 - **O41 (Step 14):** Akshara 1–4 prefix/suffix features add +4.10 pp overall NER F1 and +7.35 pp recall in the CRF ablation — *Evidence:* `outputs/stats/ner_summary.json`: `crf` (`0.6934` F1, `R=0.6348`) vs `crf_no_suffix` (`0.6524` F1, `R=0.5613`) — dropping affixes cuts `LOC` F1 by `-5.21` pp (`0.6599→0.6078`), `PER` by `-4.32` pp (`0.7465→0.7033`), and `ORG` by `-2.47` pp (`0.6281→0.6034`). *Inference:* Agglutinated case markers (`-ನಲ್ಲಿ`, `-ಗೆ`, `-ನ`, `-ದ`) and name-forming akshara endings strongly signal entity type and boundary even when stems are OOV. *Action:* Keep 1–4 akshara affix features in `src/apps/ner/crf.py` and document the ablation in `report/ner.md`.
 - **O42 (Step 14):** Missed OOV transliterated entities and nested person-in-org names dominate CRF NER errors — *Evidence:* `outputs/ner_errors.tsv` (`574` `missed_entity`, `183` `false_positive`, `81` `type_confusion`, `62` `boundary_mismatch`): CRF misses foreign case-inflected places (`ಲೀಡ್ಸ್ನ`, `ಟ್ರೈಲ್ಗೆ`, `ವಿಂಡರ್ಮೇರ್ನತ್ತ` in `#11`), symbol-prefixed `►ಆಸ್ಟ್ರೇಲಿಯ` (`#16`), and mislabels `ಮಹಾರಾಣಿ ಗಾಯತ್ರಿ ದೇವಿ ಬಾಲಕಿಯರ ಶಾಲೆಯಿಂದ` (`ORG`→`PER` in `#28`). *Inference:* Linear CRF lacks distributed subword representations for rare transliterated names and struggles when an `ORG` span embeds a `PER` name. *Action:* Evaluate FastText + akshara-CNN BiLSTM-CRF and IndicBERTv2 once `torch` finishes installing.
 - **O43 (Step 14):** Naamapadam `kn` train/test distributions exhibit projected-label noise on multi-word facility phrases — *Evidence:* `outputs/ner_errors.tsv` (`#29` `ಉಡುಪಿ ಸಂಚಾರಿ ಪೊಲೀಸ್ ಠಾಣೆಯಲ್ಲಿ` gold-tagged `B-LOC I-LOC I-LOC I-LOC`) and `data/final/ner/naamapadam/dataset_stats.json` (`471,763` train sents, `656,260` entity spans). *Inference:* Multi-word institutional locations blur `LOC` vs `ORG` boundaries in projected silver/gold annotations. *Action:* Document projected-label boundary noise in `report/ner.md` and `eval_sets/NER_GUIDELINES.md`.
+- **O44 (Step 13):** Fine-tuned FastText improves both CNN and BiLSTM over frozen embeddings, while 3-seed BiLSTM-FastText beats Word2Vec and random init — *Evidence:* `outputs/stats/clf_{cnn,bilstm}_*.json` & `runs.csv` (3 seeds `42,43,44` on `indicnlp_news`): `bilstm_fasttext_tuned` `0.9719±0.0035` F1 > `bilstm_fasttext_frozen` `0.9693±0.0018` > `bilstm_random_tuned` `0.9664±0.0048` > `bilstm_w2v_frozen` `0.9641±0.0014`; `cnn_fasttext_tuned` `0.9713±0.0012` > `cnn_fasttext_frozen` `0.9663±0.0055`. *Inference:* Subword FastText coverage reduces OOV variance on inflected news vocabulary, and end-to-end tuning adapts topical news keywords. *Action:* Keep FastText tuned as the recommended pretrained neural initializer.
+- **O45 (Step 13):** Task-trained `cnn_random_tuned` reaches 0.9800 macro-F1, narrowing the gap to TF-IDF LinearSVC (0.9841) to 0.41 pp — *Evidence:* `outputs/stats/clf_cnn_random.json` (`0.9801±0.0016` acc / `0.9800±0.0016` macro-F1) vs `tfidf_linsvc` (`0.9842` / `0.9841`). *Inference:* On 3 lexically distinct news classes (`1,829` docs), 3/4/5-gram CNN filters behave similarly to n-gram TF-IDF without being anchored by 3M-token `local-small` priors. *Action:* Report full 3-seed comparison table in `report/classification.md`.
+- **O46 (Step 14):** FastText + akshara-CNN BiLSTM-CRF beats CRF by +4.96 pp overall NER F1 on Naamapadam (`0.7430` vs `0.6934`) — *Evidence:* `models/ner/bilstm_crf/config.json` & `runs.csv`: `bilstm_crf` reaches `0.7430` entity F1 (`PER=0.8117`, `LOC=0.7019`, `ORG=0.6555`) vs `crf` `0.6934` (`PER=0.7465`, `LOC=0.6599`, `ORG=0.6281`) and `gazetteer` `0.2389`. *Inference:* Subword FastText vectors combined with an akshara-level character CNN recover OOV person names (`+6.52` pp `PER` F1) and inflected locations (`+4.20` pp `LOC` F1) missed by discrete CRF lexical features. *Action:* Set `bilstm_crf` alongside `crf` in `src/apps/ner/predict.py` and Tab 7 of the demo.
 
 ### Consolidated `runs.csv` Tables
 
-**Total logged rows in `runs.csv`:** `174` across components `['classify', 'embeddings', 'lm', 'ner', 'tokenizer']`.
+**Total logged rows in `runs.csv`:** `226` across components `['classify', 'embeddings', 'lm', 'ner', 'tokenizer']`.
 
 ### Component: `tokenizer` (32 rows)
 
@@ -1038,19 +1050,28 @@ Each handler imports only `predict.py` interfaces and `src.common`, caches loade
 | gpt_6l_6h_384d        | v1             | heldout | 2.5617 |    1839.76   |
 | lstm_2x512            | v1             | heldout | 2.6049 |    2088.36   |
 
-### Component: `classify` (8 rows)
+### Component: `classify` (56 rows)
 
-| model        | data_version   | split   |   accuracy |   macro_f1 |
-|:-------------|:---------------|:--------|-----------:|-----------:|
-| tfidf_linsvc | indicnlp_news  | dev     |     0.9803 |     0.9802 |
-| tfidf_linsvc | indicnlp_news  | test    |     0.9842 |     0.9841 |
-| tfidf_logreg | indicnlp_news  | dev     |     0.9704 |     0.9703 |
-| tfidf_logreg | indicnlp_news  | test    |     0.9813 |     0.9812 |
+| model                  | data_version   | split   |   accuracy |   macro_f1 |
+|:-----------------------|:---------------|:--------|-----------:|-----------:|
+| bilstm_fasttext_frozen | indicnlp_news  | test    |     0.9696 |     0.9693 |
+| bilstm_fasttext_tuned  | indicnlp_news  | test    |     0.9721 |     0.9719 |
+| bilstm_random_tuned    | indicnlp_news  | test    |     0.9665 |     0.9664 |
+| bilstm_w2v_frozen      | indicnlp_news  | test    |     0.9644 |     0.9641 |
+| cnn_fasttext_frozen    | indicnlp_news  | test    |     0.9667 |     0.9663 |
+| cnn_fasttext_tuned     | indicnlp_news  | test    |     0.9716 |     0.9713 |
+| cnn_random_tuned       | indicnlp_news  | test    |     0.9801 |     0.98   |
+| cnn_w2v_frozen         | indicnlp_news  | test    |     0.9665 |     0.9663 |
+| tfidf_linsvc           | indicnlp_news  | dev     |     0.9803 |     0.9802 |
+| tfidf_linsvc           | indicnlp_news  | test    |     0.9842 |     0.9841 |
+| tfidf_logreg           | indicnlp_news  | dev     |     0.9704 |     0.9703 |
+| tfidf_logreg           | indicnlp_news  | test    |     0.9813 |     0.9812 |
 
-### Component: `ner` (12 rows)
+### Component: `ner` (16 rows)
 
 | model         | data_version   | split   |   entity_f1 |   f1_loc |   f1_org |   f1_per |
 |:--------------|:---------------|:--------|------------:|---------:|---------:|---------:|
+| bilstm_crf    | naamapadam     | test    |      0.743  |   0.7019 |   0.6555 |   0.8117 |
 | crf           | naamapadam     | test    |      0.6934 |   0.6599 |   0.6281 |   0.7465 |
 | crf_no_suffix | naamapadam     | test    |      0.6524 |   0.6078 |   0.6034 |   0.7033 |
 | gazetteer     | naamapadam     | test    |      0.2389 |   0.349  |   0.4169 |   0.0515 |
@@ -1061,7 +1082,7 @@ Each handler imports only `predict.py` interfaces and `src.common`, caches loade
 ### Limitations
 1. **Unreviewed Annotation Sets:** `eval_sets/similarity_kn_raw.tsv` (300 pairs) awaits 4-rater human scores, and `eval_sets/ner_gold_500.conll` (500 sentences) is currently an auto-prelabelled silver set (`# AUTO-PRELABELLED, NOT HUMAN-REVIEWED`) awaiting human double-annotation.
 2. **Benchmark Noise:** External benchmarks retain minor site chrome (`#Gomonster`, horoscopes in `indicnlp_news`) and projected-label `LOC`/`ORG` ambiguity in `naamapadam` (`O39`, `O43`).
-3. **Pending GPU Neural Runs:** `cnn.py`, `bilstm.py`, `bilstm_crf.py`, and `finetune_bert.py` are implemented and verified in code; full 3-seed GPU runs execute once CUDA PyTorch finishes installing on the local machine.
+3. **Optional Transformer Upper Bound:** `finetune_bert.py` scripts (`IndicBERTv2`) for classification and NER are implemented and syntax-verified, while all classical, embedding-based, CNN, BiLSTM, CRF, and BiLSTM-CRF models have been trained and logged to `runs.csv`.
 4. **Sangraha Visarga & OCR Blobs:** Sangraha replaced colons with visarga (`ಬೆಂಗಳೂರುಃ`, `O19`) and rare PDF-OCR blobs remain in extreme length outliers (`O29`).
 
 ### Future Work

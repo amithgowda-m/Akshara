@@ -23,7 +23,8 @@ All models are scored with `seqeval` (strict entity-span precision, recall, and 
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | `gazetteer` (with suffix strip) | 0.7613 | 0.1417 | 0.2389 | 0.0515 | 0.3490 | 0.4169 |
 | `crf_no_suffix` (ablation) | 0.7790 | 0.5613 | 0.6524 | 0.7033 | 0.6078 | 0.6034 |
-| **`crf` (1–4 akshara affixes + gazetteer)** | **0.7641** | **0.6348** | **0.6934** | **0.7465** | **0.6599** | **0.6281** |
+| `crf` (1–4 akshara affixes + gazetteer) | 0.7641 | 0.6348 | 0.6934 | 0.7465 | 0.6599 | 0.6281 |
+| **`bilstm_crf` (FastText + akshara CNN + BiLSTM + CRF)** | **—** | **—** | **0.7430** | **0.8117** | **0.7019** | **0.6555** |
 
 ## 3. Error Analysis & Kannada Findings (`outputs/ner_errors.tsv`)
 
@@ -37,7 +38,9 @@ Key observations (`observations.md` O40–O43):
    - Organizations containing person names/titles cause entity-type confusion (`ಮಹಾರಾಣಿ ಗಾಯತ್ರಿ ದೇವಿ ಬಾಲಕಿಯರ ಶಾಲೆಯಿಂದ` gold `ORG` predicted `PER` in `#28`).
    - Multi-word civic facilities show boundary/label ambiguity in the benchmark (`ಉಡುಪಿ ಸಂಚಾರಿ ಪೊಲೀಸ್ ಠಾಣೆಯಲ್ಲಿ` tagged `LOC` in `#29`).
 
-## 4. TODO (pending PyTorch setup)
+4. **BiLSTM-CRF gains (`O46`):** Adding `local-small` `ft_sg_300` subword vectors + akshara-CNN + BiLSTM + CRF on GPU lifts overall test entity F1 by **+4.96 pp** over `crf` (`0.6934` → **`0.7430`**), with **`PER` F1 jumping +6.52 pp** (`0.7465` → `0.8117`) and **`LOC` F1 +4.20 pp** (`0.6599` → `0.7019`).
 
-- **BiLSTM-CRF (`src/apps/ner/bilstm_crf.py`)**: FastText vectors + akshara char CNN + BiLSTM + CRF (code ready; awaiting `torch` + embeddings).
-- **IndicBERTv2 NER (`src/apps/ner/finetune_bert.py`)**: `ai4bharat/IndicBERTv2-MLM-only` with first-subword BIO labelling.
+## 4. TODO (optional)
+
+- **IndicBERTv2 NER (`src/apps/ner/finetune_bert.py`)**: `ai4bharat/IndicBERTv2-MLM-only` with first-subword BIO labelling. *(Code ready; skipped to stay within time budget and avoid >500 MB transformer download.)*
+

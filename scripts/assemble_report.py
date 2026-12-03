@@ -28,7 +28,7 @@ Kannada (`kn`, ISO 639-1) is an agglutinative Dravidian language written in an a
 | Kannada share of word tokens (`v1`) | $\\ge$ 98% (stretch 99.5%) | **99.167%** |
 | Exact-duplicate paragraphs (`v1`) | < 1% | **0%** (`201,614` removed) |
 | Sentence segmentation F1 (`gold/segmentation_gold.txt`) | $\\ge$ 0.95 | **0.9859** (vs IndicNLP `0.9489`) |
-| Observations logged with evidence | 25+ (stretch 50) | **43** (`O1–O43`) |
+| Observations logged with evidence | 25+ (stretch 50) | **46** (`O1–O46`) |
 """
 
 _CHAPTER_10 = """## Chapter 10. Offline Demo App
@@ -51,7 +51,7 @@ _CHAPTER_12 = """## Chapter 12. Limitations, Future Work, and Team Contributions
 ### Limitations
 1. **Unreviewed Annotation Sets:** `eval_sets/similarity_kn_raw.tsv` (300 pairs) awaits 4-rater human scores, and `eval_sets/ner_gold_500.conll` (500 sentences) is currently an auto-prelabelled silver set (`# AUTO-PRELABELLED, NOT HUMAN-REVIEWED`) awaiting human double-annotation.
 2. **Benchmark Noise:** External benchmarks retain minor site chrome (`#Gomonster`, horoscopes in `indicnlp_news`) and projected-label `LOC`/`ORG` ambiguity in `naamapadam` (`O39`, `O43`).
-3. **Pending GPU Neural Runs:** `cnn.py`, `bilstm.py`, `bilstm_crf.py`, and `finetune_bert.py` are implemented and verified in code; full 3-seed GPU runs execute once CUDA PyTorch finishes installing on the local machine.
+3. **Optional Transformer Upper Bound:** `finetune_bert.py` scripts (`IndicBERTv2`) for classification and NER are implemented and syntax-verified, while all classical, embedding-based, CNN, BiLSTM, CRF, and BiLSTM-CRF models have been trained and logged to `runs.csv`.
 4. **Sangraha Visarga & OCR Blobs:** Sangraha replaced colons with visarga (`ಬೆಂಗಳೂರುಃ`, `O19`) and rare PDF-OCR blobs remain in extreme length outliers (`O29`).
 
 ### Future Work
@@ -100,16 +100,17 @@ def _build_runs_summary() -> str:
     df = pd.read_csv(runs_path)
     out = [f"**Total logged rows in `runs.csv`:** `{len(df)}` across components `{sorted(df['component'].unique().tolist())}`.\n"]
     for comp in ("tokenizer", "embeddings", "lm", "classify", "ner"):
-        sub = df[df["component"] == comp]
+        sub = df[df["component"] == comp].copy()
         if sub.empty:
             continue
+        sub["value"] = pd.to_numeric(sub["value"], errors="coerce")
         out.append(f"### Component: `{comp}` ({len(sub)} rows)\n")
         piv = sub.pivot_table(
             index=["model", "data_version", "split"],
             columns="metric",
             values="value",
-            aggfunc="first",
-        ).reset_index()
+            aggfunc="mean",
+        ).round(4).reset_index()
         out.append(piv.to_markdown(index=False))
         out.append("")
     return "\n".join(out)
@@ -176,3 +177,4 @@ def assemble() -> Path:
 if __name__ == "__main__":
     out = assemble()
     print(f"Wrote {out} ({out.stat().st_size} bytes)")
+

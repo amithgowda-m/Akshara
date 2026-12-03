@@ -1,0 +1,53 @@
+{
+  "model": "bilstm_w2v_frozen",
+  "dataset": "indicnlp_news",
+  "emb_kind": "w2v",
+  "freeze_emb": true,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_accuracy_mean": 0.9644,
+  "test_accuracy_std": 0.0015,
+  "test_macro_f1_mean": 0.9641,
+  "test_macro_f1_std": 0.0014,
+  "runs": [
+    {
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.9655,
+        "macro_f1": 0.9656
+      },
+      "test": {
+        "accuracy": 0.9631,
+        "macro_f1": 0.9629
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicnlp_news_bilstm_w2v_frozen_s42"
+    },
+    {
+      "seed": 43,
+      "dev": {
+        "accuracy": 0.9704,
+        "macro_f1": 0.9703
+      },
+      "test": {
+        "accuracy": 0.964,
+        "macro_f1": 0.9637
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicnlp_news_bilstm_w2v_frozen_s43"
+    },
+    {
+      "seed": 44,
+      "dev": {
+        "accuracy": 0.9655,
+        "macro_f1": 0.9653
+      },
+      "test": {
+        "accuracy": 0.966,
+        "macro_f1": 0.9657
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicnlp_news_bilstm_w2v_frozen_s44"
+    }
+  ]
+}

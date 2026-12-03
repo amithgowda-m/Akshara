@@ -73,3 +73,31 @@ def test_classify_sample_pipeline_and_predict(tmp_path, monkeypatch, capsys):
     assert (tmp_path / "summary.json").exists()
     assert len(an_summary["learning_curve"]) == 8
 
+
+def test_cnn_and_bilstm_sample(tmp_path, monkeypatch):
+    import pytest
+
+    pytest.importorskip("torch")
+    import src.common.io_utils as io
+    from src.apps.classify.bilstm import run_bilstm_experiment
+    from src.apps.classify.cnn import run_cnn_experiment
+
+    monkeypatch.setattr(io, "LOG_DIR", tmp_path / "logs")
+    data_dir = tmp_path / "clf_sample"
+    prepare_dataset("sample", data_dir, seed=42)
+    clf_dir = tmp_path / "models_clf"
+    runs_csv = tmp_path / "runs.csv"
+
+    c_res = run_cnn_experiment(
+        data_dir, clf_dir, emb_kind="random", seeds=[42], num_filters=16, dim=32,
+        max_len=32, batch_size=4, epochs=2, runs_path=runs_csv,
+    )
+    b_res = run_bilstm_experiment(
+        data_dir, clf_dir, emb_kind="random", seeds=[42], hidden_dim=16, dim=32,
+        max_len=32, batch_size=4, epochs=2, runs_path=runs_csv,
+    )
+    assert 0.0 <= c_res["test_macro_f1_mean"] <= 1.0
+    assert 0.0 <= b_res["test_macro_f1_mean"] <= 1.0
+    preds = classify("ಬೆಂಗಳೂರಿನಲ್ಲಿ ಕ್ರಿಕೆಟ್ ಪಂದ್ಯ ನಡೆಯಿತು.", model="clf_sample_cnn_random_tuned_s42", clf_dir=clf_dir)
+    assert len(preds) == 3
+

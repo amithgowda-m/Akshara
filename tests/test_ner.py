@@ -87,3 +87,34 @@ def test_ner_sample_pipeline_gazetteer_crf_and_predict(tmp_path, monkeypatch, ca
     assert first_line == SILVER_HEADER
     sents, _ = read_conll(silver_out)
     assert len(sents) == 2
+
+
+def test_bilstm_crf_sample(tmp_path, monkeypatch):
+    import pytest
+
+    pytest.importorskip("torch")
+    import src.common.io_utils as io
+    from src.apps.ner.bilstm_crf import train_bilstm_crf
+
+    monkeypatch.setattr(io, "LOG_DIR", tmp_path / "logs")
+    data_dir = tmp_path / "ner_sample"
+    prepare_ner_dataset("sample", data_dir)
+    ner_dir = tmp_path / "models_ner"
+    runs_csv = tmp_path / "runs.csv"
+
+    res = train_bilstm_crf(
+        data_dir / "train.conll",
+        data_dir / "test.conll",
+        data_dir / "test.conll",
+        ner_dir / "bilstm_crf",
+        dim=32,
+        hidden_dim=16,
+        batch_size=2,
+        epochs=2,
+        runs_path=runs_csv,
+        dataset_name="sample",
+    )
+    assert 0.0 <= res["overall_f1"] <= 1.0
+    preds = tag("ಬೆಂಗಳೂರಿನಲ್ಲಿ ಇಸ್ರೋ ಸಭೆ ನಡೆಯಿತು.", model="bilstm_crf", ner_dir=ner_dir)
+    assert len(preds) >= 4
+

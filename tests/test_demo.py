@@ -37,3 +37,13 @@ def test_demo_tab_handlers_offline():
     hi, table = ner_tab("ಬೆಂಗಳೂರಿನಲ್ಲಿ ಇಸ್ರೋ ಸಭೆ ನಡೆಯಿತು.", model="gazetteer")
     assert any(ent == "LOC" for _, ent in hi)
     assert "B-LOC" in table and "B-ORG" in table
+
+
+def test_gradio_blocks_build():
+    import pytest
+
+    pytest.importorskip("gradio")
+    from src.apps.demo.app import build_demo
+
+    demo = build_demo()
+    assert demo is not None

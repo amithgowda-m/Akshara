@@ -1,0 +1,53 @@
+{
+  "model": "cnn_fasttext_tuned",
+  "dataset": "indicnlp_news",
+  "emb_kind": "fasttext",
+  "freeze_emb": false,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_accuracy_mean": 0.9716,
+  "test_accuracy_std": 0.0012,
+  "test_macro_f1_mean": 0.9713,
+  "test_macro_f1_std": 0.0012,
+  "runs": [
+    {
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.9803,
+        "macro_f1": 0.9802
+      },
+      "test": {
+        "accuracy": 0.9709,
+        "macro_f1": 0.9706
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicnlp_news_cnn_fasttext_tuned_s42"
+    },
+    {
+      "seed": 43,
+      "dev": {
+        "accuracy": 0.9803,
+        "macro_f1": 0.9802
+      },
+      "test": {
+        "accuracy": 0.9709,
+        "macro_f1": 0.9706
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicnlp_news_cnn_fasttext_tuned_s43"
+    },
+    {
+      "seed": 44,
+      "dev": {
+        "accuracy": 0.9754,
+        "macro_f1": 0.9753
+      },
+      "test": {
+        "accuracy": 0.9729,
+        "macro_f1": 0.9727
+      },
+      "dir": "D:\\Users\\Punith A M\\nlp\\Akshara\\models\\clf\\indicnlp_news_cnn_fasttext_tuned_s44"
+    }
+  ]
+}
