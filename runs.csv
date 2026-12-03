@@ -141,3 +141,11 @@ date,member,component,model,config_file,data_version,split,metric,value,seed,not
 2026-12-03,C,lm,gpt_6l_6h_384d,configs/gpt.json,v1,heldout,bpc,2.5617,42,
 2026-12-03,C,lm,gpt_6l_6h_384d,configs/gpt.json,v0,heldout,perplexity,2199.5319,42,
 2026-12-03,C,lm,gpt_6l_6h_384d,configs/gpt.json,v0,heldout,bpc,2.7247,42,
+2026-12-04,D,classify,tfidf_logreg,,indicnlp_news,dev,accuracy,0.9704,42,train_rows=1829
+2026-12-04,D,classify,tfidf_logreg,,indicnlp_news,dev,macro_f1,0.9703,42,train_rows=1829
+2026-12-04,D,classify,tfidf_logreg,,indicnlp_news,test,accuracy,0.9813,42,train_rows=1829
+2026-12-04,D,classify,tfidf_logreg,,indicnlp_news,test,macro_f1,0.9812,42,train_rows=1829
+2026-12-04,D,classify,tfidf_linsvc,,indicnlp_news,dev,accuracy,0.9803,42,train_rows=1829
+2026-12-04,D,classify,tfidf_linsvc,,indicnlp_news,dev,macro_f1,0.9802,42,train_rows=1829
+2026-12-04,D,classify,tfidf_linsvc,,indicnlp_news,test,accuracy,0.9842,42,train_rows=1829
+2026-12-04,D,classify,tfidf_linsvc,,indicnlp_news,test,macro_f1,0.9841,42,train_rows=1829

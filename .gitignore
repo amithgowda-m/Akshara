@@ -12,3 +12,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 outputs/long_lines_*.txt
+logs/
+*.pt
+*.ckpt
+*.joblib

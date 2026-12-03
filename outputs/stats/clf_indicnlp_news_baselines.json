@@ -1,0 +1,39 @@
+{
+  "dataset": "indicnlp_news",
+  "train_rows": 1829,
+  "dev_rows": 203,
+  "test_rows": 2030,
+  "best": "indicnlp_news_tfidf_linsvc",
+  "models": {
+    "tfidf_logreg": {
+      "dataset": "indicnlp_news",
+      "model": "tfidf_logreg",
+      "train_rows": 1829,
+      "vocab_features": 167856,
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.9704,
+        "macro_f1": 0.9703
+      },
+      "test": {
+        "accuracy": 0.9813,
+        "macro_f1": 0.9812
+      }
+    },
+    "tfidf_linsvc": {
+      "dataset": "indicnlp_news",
+      "model": "tfidf_linsvc",
+      "train_rows": 1829,
+      "vocab_features": 167856,
+      "seed": 42,
+      "dev": {
+        "accuracy": 0.9803,
+        "macro_f1": 0.9802
+      },
+      "test": {
+        "accuracy": 0.9842,
+        "macro_f1": 0.9841
+      }
+    }
+  }
+}
