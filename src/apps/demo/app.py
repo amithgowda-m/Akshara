@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 STATS_DIR = ROOT / "outputs" / "stats"
 PLOTS_DIR = ROOT / "plots"
 FRONTEND_HTML = Path(__file__).resolve().parent / "frontend.html"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 _ABBR_CACHE = None
 
 _CURATED_PLOTS: list[tuple[str, str]] = [
@@ -255,6 +256,8 @@ def create_web_app():
     app = FastAPI(title="Akshara — Kannada NLP Studio")
     if PLOTS_DIR.exists():
         app.mount("/plots", StaticFiles(directory=str(PLOTS_DIR)), name="plots")
+    if STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
     class LookupReq(BaseModel):
         word: str = "ಮತ್ತು"
@@ -459,7 +462,126 @@ def create_web_app():
                         for tok, tg in pairs
                     ],
                 })
+        return {
+            "models": rows,
+        }
+
+    @app.post("/api/tokenize/compare")
+    def api_tokenize_compare(req: TextReq):
+        s = normalize(req.text)
+        if not s:
+            return {"error": "Enter Kannada text."}
+        words = kannada_words(s, do_normalize=False)
+        rows = []
+        try:
+            from ...models.tokenizers.predict import segment
+        except Exception as exc:
+            return {"error": f"model not trained yet ({exc})"}
+        for m in ("chosen", "kn_unigram_8k", "kn_unigram_32k", "kn_bpe_16k"):
+            try:
+                pieces = segment(s, model=m)
+                rows.append({
+                    "model": m,
+                    "pieces": pieces,
+                    "piece_count": len(pieces),
+                    "fertility": round(len(pieces) / max(1, len(words)), 3) if words else 0.0,
+                })
+            except Exception:
+                continue
+        return {"word_count": len(words), "models": rows}
+
+    @app.post("/api/classify/compare")
+    def api_classify_compare(req: TextReq):
+        from ..classify.predict import classify
+
+        avail = set(_available_clf_models())
+        candidates = [
+            m for m in (
+                "indicnlp_news_tfidf_linsvc",
+                "indicnlp_news_indicbertv2_s42",
+                "indicnlp_news_bilstm_fasttext_tuned_s42",
+                "indicnlp_news_cnn_fasttext_tuned_s42",
+                "indicsentiment_tfidf_logreg",
+            )
+            if m in avail
+        ]
+        if not candidates:
+            candidates = ["best"]
+        rows = []
+        for m in candidates:
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                res = classify(req.text, model=m)
+            if res:
+                rows.append({
+                    "model": m,
+                    "top": res[0][0],
+                    "prob": res[0][1],
+                    "predictions": [{"label": lbl, "prob": prob} for lbl, prob in res],
+                })
         return {"models": rows}
+
+    @app.post("/api/pipeline")
+    def api_pipeline(req: TextReq):
+        """Run end-to-end Kannada NLP pipeline (Clean -> Segment -> Tokenize -> Classify -> NER)."""
+        import time
+
+        t0 = time.perf_counter()
+        from ...clean.clean import r01_markup, r04_zero_width, r05_control_space, r06_urls
+
+        s = normalize(req.text, strip_zero_width=False)
+        s, _ = r01_markup(s)
+        s, _ = r04_zero_width(s)
+        s, _ = r05_control_space(s)
+        s, _ = r06_urls(s)
+        s = normalize(s)
+        sents = split_paragraph(s, _get_abbr()) if s else []
+        cls = classify_tokens(tokenize(s, do_normalize=False)) if s else {}
+
+        words = kannada_words(s, do_normalize=False) if s else []
+        tok_out: dict = {"pieces": [], "fertility": 0.0, "aksharas": [aksharas(w) for w in words[:12]]}
+        try:
+            from ...models.tokenizers.predict import segment
+
+            pieces = segment(s, model="chosen") if s else []
+            tok_out["pieces"] = pieces
+            tok_out["fertility"] = round(len(pieces) / max(1, len(words)), 3) if words else 0.0
+        except Exception:
+            pass
+
+        clf_out = []
+        try:
+            from ..classify.predict import classify
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                clf_out = [{"label": lbl, "prob": prob} for lbl, prob in classify(s, model=req.model or "best")]
+        except Exception:
+            pass
+
+        ner_out = []
+        try:
+            from ..ner.predict import tag
+
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                ner_out = [
+                    {"token": tok, "tag": tg, "entity": "O" if tg == "O" else tg.split("-", 1)[-1]}
+                    for tok, tg in tag(s, model="indicbert_v2")
+                ]
+        except Exception:
+            pass
+
+        return {
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+            "cleaned": s,
+            "sentences": sents,
+            "token_classes": cls,
+            "word_count": len(words),
+            "tokenize": tok_out,
+            "classify": clf_out,
+            "ner": ner_out,
+        }
 
     return app
 

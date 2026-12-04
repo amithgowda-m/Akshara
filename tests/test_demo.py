@@ -68,3 +68,15 @@ def test_fastapi_web_studio_routes():
 
     r_ner = client.post("/api/ner", json={"text": "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಇಸ್ರೋ ಸಭೆ ನಡೆಯಿತು.", "model": "gazetteer"})
     assert r_ner.status_code == 200 and any(t["entity"] == "LOC" for t in r_ner.json()["tokens"])
+
+    assert client.get("/static/styles.css").status_code == 200
+    assert client.get("/static/app.js").status_code == 200
+
+    r_tok_cmp = client.post("/api/tokenize/compare", json={"text": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಬೆಂಗಳೂರು"})
+    assert r_tok_cmp.status_code == 200 and len(r_tok_cmp.json()["models"]) >= 2
+
+    r_clf_cmp = client.post("/api/classify/compare", json={"text": "ಭಾರತ ಕ್ರಿಕೆಟ್ ತಂಡ ಗೆದ್ದಿತು"})
+    assert r_clf_cmp.status_code == 200 and "models" in r_clf_cmp.json()
+
+    r_pipe = client.post("/api/pipeline", json={"text": "ಬೆಂಗಳೂರಿನಲ್ಲಿ ವಿರಾಟ್ ಕೊಹ್ಲಿ ಕ್ರಿಕೆಟ್ ಆಡಿದರು.", "model": "best"})
+    assert r_pipe.status_code == 200 and "latency_ms" in r_pipe.json() and len(r_pipe.json()["sentences"]) >= 1
