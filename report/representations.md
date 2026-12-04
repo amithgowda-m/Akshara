@@ -62,4 +62,4 @@ Key empirical conclusions:
 3. **Cleaning impact (`v1` vs `v0`):** Training `ft_sg_300` on cleaned `v1` improves overall Top-1 analogy accuracy by **+3.73 pp** over raw `corpus_v0` (`0.4395` vs `0.4022`), with `case-locative` jumping **+15.38 pp** (`0.5659` vs `0.4121`).
 4. **Qualitative & UMAP verification (`plots/emb_umap.png`):** `ft_sg_300` clusters Places (`99`), People & Kinship (`100`), Numbers & Time (`98`), Verbs (`64`), and Culture & Science (`100`) into coherent regions in 2D UMAP, and `src.models.embeddings.predict` returns clean morphological neighbours (`ಕರ್ನಾಟಕ` $\rightarrow$ `ಜಯಕರ್ನಾಟಕ` 0.965, `ಕರ್ನಾಟಕವು` 0.957, `ಕರ್ನಾಟಕದ` 0.937) and analogies (`ಮನೆ:ಮನೆಗಳು::ಶಾಲೆ:?` $\rightarrow$ **`ಶಾಲೆಗಳು`** `0.9188`).
 
-![2D UMAP projection of ft_sg_300 Kannada embeddings](file:///C:/Users/AMOGH/College/SEM5/NLP/Akshara/plots/emb_umap.png)
+![2D UMAP projection of ft_sg_300 Kannada embeddings](../plots/emb_umap.png)

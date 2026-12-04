@@ -883,7 +883,7 @@ Key observations (`observations.md` O40–O43, O46, O49):
 
 ## Chapter 10. Offline Demo App
 
-`src/apps/demo/app.py` packages all pipeline components into a 7-tab offline Gradio web application runnable via `python -m src.apps.demo.app`:
+`src/apps/demo/app.py` packages all pipeline components into an offline web studio (FastAPI backend serving `frontend.html` + `static/`; sidebar navigation, light/night themes, command palette, and a unified pipeline view) runnable via `python -m src.apps.demo.app` at http://127.0.0.1:7860. The same handlers are also exposed as a 7-tab Gradio interface (`build_demo()`) for compatibility. The seven sections are:
 
 1. **Corpus Explorer:** `v0` vs `v1` statistics, corpus plots (`zipf.png`, `heaps.png`, `coverage_v1.png`, `heldout_oov.png`), and word rank/frequency lookup.
 2. **Clean & Segment:** Live application of Stage 1 cleaning rules (`r01_markup`, `r04_zero_width`, `r05_control_space`, `r06_urls`) and Stage 2 `split_paragraph`.
@@ -1109,7 +1109,7 @@ Each handler imports only `predict.py` interfaces and `src.common`, caches loade
 - **Owner A (Stage 1 — Steps 1–4):** Shared `src/common/`, raw downloaders, extractors, `corpus_v0`, 11 cleaning rules, global deduplication, frozen `corpus_v1`, `report/data_collection.md`, `report/cleaning.md`.
 - **Owner B (Stage 2 — Steps 5–8):** Abbreviation mining, Kannada sentence splitter (`F1=0.9859`), 90/10 split, vocabulary/Zipf/Heaps/OOV/akshara/length analyses, `report/segmentation.md`, `report/analysis.md`.
 - **Owner C (Stage 3 — Steps 9–12):** SentencePiece BPE/Unigram tokenizers (`kn_unigram_16k`), Word2Vec/FastText embeddings + analogy/rare-word sets, $n$-gram/LSTM/GPT LMs, `report/representations.md`, `report/lm.md`.
-- **Owner D (Stage 4 — Steps 13–16):** Classification pipeline (`indicnlp_news`), NER pipeline (`naamapadam` gazetteer, CRF + suffix ablation, BiLSTM-CRF, IndicBERTv2 scripts), 7-tab Gradio demo, `Makefile`, `report/final_report.md`, `report/viva_questions.md`.
+- **Owner D (Stage 4 — Steps 13–16):** Classification pipeline (`indicnlp_news`), NER pipeline (`naamapadam` gazetteer, CRF + suffix ablation, BiLSTM-CRF, IndicBERTv2 scripts), FastAPI web studio demo (with a Gradio fallback), `Makefile`, `report/final_report.md`, `report/viva_questions.md`.
 
 ### Appendix: Reproducible Command Summary
 ```bash

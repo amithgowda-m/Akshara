@@ -58,7 +58,7 @@ Key takeaways:
 
 | LSTM Loss Curve | GPT (`v1`) Loss Curve |
 | --- | --- |
-| ![LSTM training curve](file:///C:/Users/AMOGH/College/SEM5/NLP/Akshara/plots/lm_lstm_2x512_loss.png) | ![GPT training curve](file:///C:/Users/AMOGH/College/SEM5/NLP/Akshara/plots/lm_gpt_6l_6h_384d_loss.png) |
+| ![LSTM training curve](../plots/lm_lstm_2x512_loss.png) | ![GPT training curve](../plots/lm_gpt_6l_6h_384d_loss.png) |
 
 ## 3. Generation & Minimal-Pair Spelling Evaluation (`outputs/lm_samples.md`)
 

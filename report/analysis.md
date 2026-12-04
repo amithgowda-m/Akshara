@@ -57,7 +57,7 @@ From `outputs/stats/coverage_v1.json` and `plots/coverage_compare_v1.png`:
 
 In published English benchmarks on the written Brown Corpus (Francis & Kučera / Nation vocabulary coverage breakdowns), the top **1,000** word types/lemmas cover **72.0%** of tokens and the top **6,000** reach **89.9%** (~90%). In our Kannada `v1` corpus, 1,000 types cover only **37.50%**, and **90% coverage requires 139,241 surface types — roughly 23$\times$ higher than English**, while reaching 99% explodes to **3.65M types**. Agglutinative case suffixes, postpositional clitics, and sandhi compounds spread every lemma across dozens of surface types, ruling out closed word-level vocabularies.
 
-![Cumulative vocabulary coverage across sources](file:///C:/Users/AMOGH/College/SEM5/NLP/Akshara/plots/coverage_compare_v1.png)
+![Cumulative vocabulary coverage across sources](../plots/coverage_compare_v1.png)
 
 ## 3. Zipf's Law and Heaps' Law
 
@@ -74,7 +74,7 @@ Two empirical takeaways stand out:
 
 | Zipf's Law (`v1`) | Heaps' Law (`v1`) |
 | --- | --- |
-| ![Zipf's Law](file:///C:/Users/AMOGH/College/SEM5/NLP/Akshara/plots/zipf.png) | ![Heaps' Law](file:///C:/Users/AMOGH/College/SEM5/NLP/Akshara/plots/heaps.png) |
+| ![Zipf's Law](../plots/zipf.png) | ![Heaps' Law](../plots/heaps.png) |
 
 ## 4. Held-Out OOV Rates (`train.txt` vs `heldout.txt`)
 
@@ -113,4 +113,4 @@ Key patterns verified across the five plots (`plots/sent_len_hist.png`, `sent_le
 
 | `v0` Paragraphs vs `v1` Sentences | Zipf's Law of Abbreviation |
 | --- | --- |
-| ![v0 vs v1 lengths](file:///C:/Users/AMOGH/College/SEM5/NLP/Akshara/plots/sent_len_v0_v1.png) | ![Word length vs rank](file:///C:/Users/AMOGH/College/SEM5/NLP/Akshara/plots/word_len_vs_rank.png) |
+| ![v0 vs v1 lengths](../plots/sent_len_v0_v1.png) | ![Word length vs rank](../plots/word_len_vs_rank.png) |

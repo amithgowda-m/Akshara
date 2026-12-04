@@ -1,4 +1,4 @@
-"""Offline 7-tab web studio & Gradio-compatible handlers for Akshara (PRD step 15).
+"""Offline web studio (FastAPI) with a Gradio-compatible fallback for Akshara (PRD step 15).
 
     python -m src.apps.demo.app [--port 7860]
 """

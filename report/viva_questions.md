@@ -54,8 +54,8 @@
     `missed_entity` (`574`), `false_positive` (`183`), `type_confusion` (`81`), and `boundary_mismatch` (`62`), driven by OOV transliterated names (`ಲೀಡ್ಸ್ನ`), symbol-prefixed tokens (`►ಆಸ್ಟ್ರೇಲಿಯ`), and `PER`-inside-`ORG` school names (`O42`).
 27. **Why is `eval_sets/ner_gold_500.conll` labeled as a silver set?**
     It was sampled (`500` sentences, `4,592` tokens, `seed=42`) and auto-prelabelled by our CRF model (`# AUTO-PRELABELLED, NOT HUMAN-REVIEWED`) prior to human double-annotation, so no human $\kappa$ is reported.
-28. **How does the offline Gradio demo (`src/apps/demo/app.py`) avoid crashing when models are missing?**
-    Each `predict.py` checks for saved artifacts, prints `"model not trained yet"`, and returns an empty result while the UI displays a graceful status message across all 7 tabs.
+28. **How does the offline web demo (`src/apps/demo/app.py`, FastAPI) avoid crashing when models are missing?**
+    Each `predict.py` checks for saved artifacts, prints `"model not trained yet"`, and returns an empty result while the UI displays a graceful status message in every section.
 29. **How do we ensure reproducibility across the whole pipeline?**
     Fixed `seed=42`, deterministic MD5 splits, `StageLog` JSON audits in `outputs/logs/`, `runs.csv` metric logging, `Makefile` targets (`step1`–`step16`), and automated `pytest` tests (`tests/`).
 30. **What are the key limitations and next steps?**

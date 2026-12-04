@@ -13,12 +13,26 @@ Each member owns one stage, receives one handoff, delivers one handoff, and neve
 | Stage | Owner | Steps | Delivers | Status |
 | --- | --- | --- | --- | --- |
 | 1. Corpus | A | 1 setup · 2 acquire + extract + v0 · 3 cleaning · 4 dedup + v1 | frozen `corpus_v1.txt` | **done**, handed off ([report/handoff_stage1.md](report/handoff_stage1.md)) |
-| 2. Sentences and analysis | B | 5 segmentation · 6 sentences + split · 7 vocabulary analysis · 8 lengths + chapters | `sentences_v1.txt`, `train.txt`, `heldout.txt`, analysis | **code ready**, run on `corpus_v1` ([report/handoff_stage2.md](report/handoff_stage2.md)) |
-| 3. Representations and LMs | C | 9 tokenizers · 10 embeddings · 11 n-gram LMs · 12 neural LMs | chosen tokenizer, embeddings, LMs | prep |
-| 4. Applications and delivery | D | 13 classification · 14 NER · 15 demo · 16 final report | demo app, report | prep |
+| 2. Sentences and analysis | B | 5 segmentation · 6 sentences + split · 7 vocabulary analysis · 8 lengths + chapters | `sentences_v1.txt`, `train.txt`, `heldout.txt`, analysis | **done** ([report/handoff_stage2.md](report/handoff_stage2.md)) |
+| 3. Representations and LMs | C | 9 tokenizers · 10 embeddings · 11 n-gram LMs · 12 neural LMs | chosen tokenizer, embeddings, LMs | **done** ([representations](report/representations.md), [lm](report/lm.md)) |
+| 4. Applications and delivery | D | 13 classification · 14 NER · 15 demo · 16 final report | demo app, report | **done** ([report/final_report.md](report/final_report.md)) |
 
-While waiting for their stage, B, C and D do the prep work in PRD section 2.1 (code on the
-sample file, evaluation sets, downloading labelled datasets, baselines).
+All four stages are complete. The full write-up is [`report/final_report.md`](report/final_report.md).
+
+## Running the demo
+
+```bash
+pip install -r requirements.txt -r requirements-models.txt
+# trained models are git-ignored (only models/spm is committed); rebuild the CPU ones in minutes:
+python -m src.apps.classify.data --dataset indicnlp_news
+python -m src.apps.classify.baselines --data-dir data/final/clf/indicnlp_news
+python -m src.apps.ner.data --dataset naamapadam
+python -m src.apps.ner.crf --train data/final/ner/naamapadam/train.conll --test data/final/ner/naamapadam/test.conll --max-train-sents 25000 --max-iterations 80
+python -m src.apps.demo.app          # http://127.0.0.1:7860
+```
+
+Embeddings, language models, BiLSTM-CRF and IndicBERTv2 need `data/final/train.txt` (stage 2) and, for
+the neural ones, a CUDA build of torch; see the `Makefile` targets `step9`-`step14`.
 
 ## Setup
 
