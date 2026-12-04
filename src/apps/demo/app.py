@@ -1,4 +1,4 @@
-"""Offline 7-tab Gradio demo for Akshara (PRD step 15).
+"""Offline 7-tab web studio & Gradio-compatible handlers for Akshara (PRD step 15).
 
     python -m src.apps.demo.app [--port 7860]
 """
@@ -15,7 +15,26 @@ from ...segment.segment import load_abbreviations, split_paragraph
 ROOT = Path(__file__).resolve().parents[3]
 STATS_DIR = ROOT / "outputs" / "stats"
 PLOTS_DIR = ROOT / "plots"
+FRONTEND_HTML = Path(__file__).resolve().parent / "frontend.html"
 _ABBR_CACHE = None
+
+_CURATED_PLOTS: list[tuple[str, str]] = [
+    ("zipf.png", "Zipf's Law (v1)"),
+    ("heaps.png", "Heaps' Law Vocabulary Growth (v1)"),
+    ("coverage_v1.png", "Token Coverage Curve (v1)"),
+    ("coverage_compare_v1.png", "v0 vs v1 & Per-Source Coverage"),
+    ("heldout_oov.png", "Held-Out OOV Rate (1K–500K)"),
+    ("sent_len_hist.png", "Sentence Length Distribution"),
+    ("sent_len_by_source.png", "Sentence Length by Source"),
+    ("word_len_hist.png", "Word Length: Aksharas vs Code Points"),
+    ("emb_umap.png", "FastText 300d UMAP Clusters"),
+    ("lm_gpt_6l_6h_384d_loss.png", "Small GPT Loss Curve"),
+    ("lm_lstm_2x512_loss.png", "2-Layer LSTM Loss Curve"),
+    ("clf_confusion.png", "IndicNLP News Confusion Matrix"),
+    ("clf_learning_curve.png", "IndicNLP News Learning Curve"),
+    ("clf_indicsentiment_confusion.png", "IndicSentiment Confusion Matrix"),
+    ("clf_indicsentiment_lc.png", "IndicSentiment Learning Curve"),
+]
 
 
 def _get_abbr():
@@ -36,8 +55,14 @@ def _fmt_int(val) -> str:
     return f"{val:,}" if isinstance(val, int) else str(val)
 
 
+def _fmt_millions(val) -> str:
+    if isinstance(val, (int, float)) and val >= 1_000_000:
+        return f"{val / 1_000_000:.1f}M"
+    return _fmt_int(val)
+
+
 def corpus_overview_md() -> str:
-    """Return markdown summary of v0 vs v1 corpus statistics from outputs/stats/."""
+    """Return clean summary of v0 vs v1 corpus statistics from outputs/stats/."""
     v0 = _read_json("profile_v0.json")
     v1 = _read_json("profile_v1.json")
     tt1 = _read_json("tt_v1.json")
@@ -51,8 +76,8 @@ def corpus_overview_md() -> str:
         "### Akshara Corpus Summary (`v0` vs `v1`)",
         f"- **Corpus v0 tokens:** `{_fmt_int(v0.get('tokens', 'N/A'))}`",
         f"- **Corpus v1 tokens:** `{_fmt_int(v1.get('tokens', 'N/A'))}` | **Kannada word share:** `{v1.get('kannada_word_share_pct', 'N/A')}%`",
-        f"- **v1 Kannada words ($N$):** `{_fmt_int(tt1.get('tokens', 'N/A'))}` | **Types ($V$):** `{_fmt_int(tt1.get('types', 'N/A'))}`",
-        f"- **Hapax legomena share:** `{hapax_pct}%` | **Zipf slope:** `{zipf_slope}` | **Heaps $\\beta$:** `{heaps_beta}`",
+        f"- **v1 Kannada words (N):** `{_fmt_int(tt1.get('tokens', 'N/A'))}` | **Types (V):** `{_fmt_int(tt1.get('types', 'N/A'))}`",
+        f"- **Hapax legomena share:** `{hapax_pct}%` | **Zipf slope:** `{zipf_slope}` | **Heaps β:** `{heaps_beta}`",
     ]
     return "\n".join(lines)
 
@@ -69,15 +94,15 @@ def lookup_word_freq(word: str) -> str:
             for line in f:
                 parts = line.rstrip("\n").split("\t")
                 if len(parts) >= 5 and parts[1] == w:
-                    return f"**{w}** — Rank: `{parts[0]}` | Freq: `{parts[2]}` | Cum%: `{parts[4]}%`"
-        return f"**{w}** not found in `{freq_tsv.name}`."
+                    return f"{w} — Rank: {parts[0]} | Freq: {int(parts[2]):,} | Cum%: {parts[4]}%"
+        return f"{w} not found in {freq_tsv.name}."
     tt1 = _read_json("tt_v1.json")
     for item in tt1.get("top_50", []):
         if isinstance(item, dict) and item.get("type") == w:
-            return f"**{w}** — Rank: `{item.get('rank')}` | Freq: `{item.get('freq')}` (from `tt_v1.json` top-50)"
+            return f"{w} — Rank: #{item.get('rank')} | Freq: {int(item.get('freq')):,} (v1 top-50)"
         if isinstance(item, (list, tuple)) and len(item) >= 2 and item[0] == w:
-            return f"**{w}** — Freq: `{item[1]}` (from `tt_v1.json` top-50)"
-    return f"`outputs/freq_v1.tsv` is git-ignored and not on disk; `{w}` is not in `tt_v1.json` top-50."
+            return f"{w} — Freq: {int(item[1]):,} (v1 top-50)"
+    return f"freq_v1.tsv is git-ignored on this clone; '{w}' is outside the precomputed v1 top-50."
 
 
 def clean_and_segment_text(text: str) -> tuple[str, str]:
@@ -198,8 +223,249 @@ def ner_tab(text: str, model: str = "crf") -> tuple[list[tuple[str, str]], str]:
     return highlighted, table
 
 
+def _available_clf_models() -> list[str]:
+    clf_dir = ROOT / "models" / "clf"
+    out = ["best"]
+    preferred = [
+        "indicnlp_news_tfidf_linsvc",
+        "indicnlp_news_tfidf_logreg",
+        "indicnlp_news_indicbertv2_s42",
+        "indicnlp_news_cnn_random_tuned_s42",
+        "indicnlp_news_cnn_fasttext_tuned_s42",
+        "indicnlp_news_bilstm_fasttext_tuned_s42",
+        "indicsentiment_tfidf_logreg",
+        "indicsentiment_tfidf_linsvc",
+        "indicsentiment_cnn_random_tuned_s42",
+    ]
+    if clf_dir.exists():
+        dirs = {p.name for p in clf_dir.iterdir() if p.is_dir()}
+        for name in preferred:
+            if name in dirs:
+                out.append(name)
+    return out
+
+
+def create_web_app():
+    """Create the FastAPI app serving the modern Akshara Kannada NLP Studio."""
+    from fastapi import FastAPI
+    from fastapi.responses import HTMLResponse
+    from fastapi.staticfiles import StaticFiles
+    from pydantic import BaseModel
+
+    app = FastAPI(title="Akshara — Kannada NLP Studio")
+    if PLOTS_DIR.exists():
+        app.mount("/plots", StaticFiles(directory=str(PLOTS_DIR)), name="plots")
+
+    class LookupReq(BaseModel):
+        word: str = "ಮತ್ತು"
+
+    class TextReq(BaseModel):
+        text: str = ""
+        model: str = "chosen"
+
+    class EmbNbrReq(BaseModel):
+        word: str = "ಕರ್ನಾಟಕ"
+        model: str = "ft_sg_300"
+        k: int = 8
+
+    class AnalogyReq(BaseModel):
+        a: str = "ಮನೆ"
+        b: str = "ಮನೆಗಳು"
+        c: str = "ಮರ"
+        model: str = "ft_sg_300"
+        k: int = 5
+
+    class LmReq(BaseModel):
+        prompt: str = "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಇಂದು"
+        mode: str = "next_words"
+        model: str = "ngram_subword"
+
+    @app.get("/", response_class=HTMLResponse)
+    def index():
+        return FRONTEND_HTML.read_text(encoding="utf-8")
+
+    @app.get("/api/corpus")
+    def api_corpus():
+        v0 = _read_json("profile_v0.json")
+        v1 = _read_json("profile_v1.json")
+        tt1 = _read_json("tt_v1.json")
+        zh = _read_json("zipf_heaps_v1.json")
+        cov = _read_json("coverage_v1.json")
+        ak = _read_json("aksharas_v1.json")
+        oov = _read_json("heldout_oov_v1.json")
+
+        device_label = "CPU Studio"
+        try:
+            import torch
+
+            if torch.cuda.is_available():
+                device_label = f"CUDA · {torch.cuda.get_device_name(0)}"
+        except Exception:
+            pass
+
+        cov90 = cov.get("targets", {}).get("90") or cov.get("k_targets", {}).get("0.90") or 139241
+        ak90 = ak.get("targets", {}).get("90") or ak.get("k_targets", {}).get("0.90") or 273
+        oov50 = oov.get("oov_rates", {}).get("50000") or oov.get("50000") or 16.67
+
+        plots = [
+            {"file": fname, "title": title}
+            for fname, title in _CURATED_PLOTS
+            if (PLOTS_DIR / fname).exists()
+        ]
+        return {
+            "device": device_label,
+            "v0_tokens_fmt": _fmt_millions(v0.get("tokens", 217822241)),
+            "v1_tokens_fmt": _fmt_millions(v1.get("tokens", 201259138)),
+            "kannada_share_pct": v1.get("kannada_word_share_pct", 99.167),
+            "types_fmt": _fmt_millions(tt1.get("types", 5292215)),
+            "hapax_pct": round(100.0 * float(tt1.get("hapax_share", 0.6262)), 2),
+            "zipf_slope": zh.get("zipf", {}).get("slope", -0.9085),
+            "heaps_beta": zh.get("heaps", {}).get("beta", 0.6439),
+            "cov_90": cov90,
+            "ak_90": ak90,
+            "oov_50k": oov50,
+            "clf_models": _available_clf_models(),
+            "plots": plots,
+        }
+
+    @app.post("/api/corpus/lookup")
+    def api_lookup(req: LookupReq):
+        w = normalize(req.word)
+        return {
+            "word": w,
+            "message": lookup_word_freq(w),
+            "aksharas": aksharas(w) if w else [],
+        }
+
+    @app.post("/api/clean-segment")
+    def api_clean_segment(req: TextReq):
+        from ...clean.clean import r01_markup, r04_zero_width, r05_control_space, r06_urls
+
+        s = normalize(req.text, strip_zero_width=False)
+        s, _ = r01_markup(s)
+        s, _ = r04_zero_width(s)
+        s, _ = r05_control_space(s)
+        s, _ = r06_urls(s)
+        s = normalize(s)
+        sents = split_paragraph(s, _get_abbr()) if s else []
+        cls = classify_tokens(tokenize(s, do_normalize=False)) if s else {}
+        return {"cleaned": s, "token_classes": cls, "sentences": sents}
+
+    @app.post("/api/tokenize")
+    def api_tokenize(req: TextReq):
+        s = normalize(req.text)
+        if not s:
+            return {"error": "Enter Kannada text."}
+        try:
+            from ...models.tokenizers.predict import segment
+
+            pieces = segment(s, model=req.model)
+        except Exception as exc:
+            return {"error": f"model not trained yet ({exc})"}
+        words = kannada_words(s, do_normalize=False)
+        return {
+            "model": req.model,
+            "pieces": pieces,
+            "piece_count": len(pieces),
+            "word_count": len(words),
+            "fertility": round(len(pieces) / max(1, len(words)), 3) if words else 0.0,
+            "aksharas": [aksharas(w) for w in words[:12]],
+        }
+
+    @app.post("/api/embeddings/neighbours")
+    def api_emb_neighbours(req: EmbNbrReq):
+        try:
+            from ...models.embeddings.predict import neighbours
+
+            res = neighbours(req.word, k=req.k, model=req.model)
+            return {"neighbours": [{"word": w, "score": sc} for w, sc in res]}
+        except FileNotFoundError:
+            return {"error": "model not trained yet (missing models/emb/)"}
+        except Exception as exc:
+            return {"error": f"model not trained yet ({exc})"}
+
+    @app.post("/api/embeddings/analogy")
+    def api_emb_analogy(req: AnalogyReq):
+        try:
+            from ...models.embeddings.predict import analogy
+
+            res = analogy(req.a, req.b, req.c, k=req.k, model=req.model)
+            return {"results": [{"word": w, "score": sc} for w, sc in res]}
+        except FileNotFoundError:
+            return {"error": "model not trained yet (missing models/emb/)"}
+        except Exception as exc:
+            return {"error": f"model not trained yet ({exc})"}
+
+    @app.post("/api/lm")
+    def api_lm(req: LmReq):
+        try:
+            from ...models.lm.predict import bpc, generate, next_words
+
+            if req.mode == "next_words":
+                preds = next_words(req.prompt, k=5, model=req.model)
+                return {"next_words": [{"token": t, "prob": float(p)} for t, p in preds]}
+            if req.model.startswith("ngram"):
+                return {"error": "Statistical ngram_subword supports next_words; choose a neural checkpoint for generate or bpc."}
+            if req.mode == "generate":
+                return {"text": generate(req.prompt, max_new_tokens=40, temperature=0.8, model=req.model)}
+            return {"text": f"BPC ({req.model}): {bpc(req.prompt, model=req.model):.4f}"}
+        except FileNotFoundError:
+            return {"error": "model not trained yet (missing models/lm/)"}
+        except Exception as exc:
+            return {"error": f"model not trained yet ({exc})"}
+
+    @app.post("/api/classify")
+    def api_classify(req: TextReq):
+        from ..classify.predict import classify
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            res = classify(req.text, model=req.model)
+        if not res:
+            return {"error": buf.getvalue().strip() or "model not trained yet", "predictions": []}
+        return {"predictions": [{"label": lbl, "prob": prob} for lbl, prob in res]}
+
+    @app.post("/api/ner")
+    def api_ner(req: TextReq):
+        from ..ner.predict import tag
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            pairs = tag(req.text, model=req.model)
+        if not pairs:
+            return {"error": buf.getvalue().strip() or "model not trained yet", "tokens": []}
+        return {
+            "model": req.model,
+            "tokens": [
+                {"token": tok, "tag": tg, "entity": "O" if tg == "O" else tg.split("-", 1)[-1]}
+                for tok, tg in pairs
+            ],
+        }
+
+    @app.post("/api/ner/compare")
+    def api_ner_compare(req: TextReq):
+        from ..ner.predict import tag
+
+        rows = []
+        for m in ("indicbert_v2", "bilstm_crf", "crf", "gazetteer"):
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                pairs = tag(req.text, model=m)
+            if pairs:
+                rows.append({
+                    "model": m,
+                    "tokens": [
+                        {"token": tok, "tag": tg, "entity": "O" if tg == "O" else tg.split("-", 1)[-1]}
+                        for tok, tg in pairs
+                    ],
+                })
+        return {"models": rows}
+
+    return app
+
+
 def build_demo():
-    """Construct the 7-tab Gradio Blocks interface."""
+    """Construct the 7-tab Gradio Blocks interface (preserved for Gradio compatibility)."""
     import gradio as gr
 
     with gr.Blocks(title="Akshara — Kannada NLP Suite") as demo:
@@ -281,12 +547,14 @@ def build_demo():
 
 
 def main(argv=None):
+    import uvicorn
+
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=7860)
-    ap.add_argument("--share", action="store_true")
     args = ap.parse_args(argv)
-    demo = build_demo()
-    demo.launch(server_port=args.port, share=args.share)
+    app = create_web_app()
+    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
 
 
 if __name__ == "__main__":

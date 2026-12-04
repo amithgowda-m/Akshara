@@ -47,3 +47,24 @@ def test_gradio_blocks_build():
 
     demo = build_demo()
     assert demo is not None
+
+
+def test_fastapi_web_studio_routes():
+    from fastapi.testclient import TestClient
+    from src.apps.demo.app import create_web_app
+
+    client = TestClient(create_web_app())
+    r_home = client.get("/")
+    assert r_home.status_code == 200 and "Akshara" in r_home.text
+
+    r_corp = client.get("/api/corpus")
+    assert r_corp.status_code == 200 and "plots" in r_corp.json()
+
+    r_seg = client.post("/api/clean-segment", json={"text": "ಡಾ. ರಾಜ್‌ಕುಮಾರ್ ನಟ. ಬೆಂಗಳೂರು ರಾಜಧಾನಿ!"})
+    assert r_seg.status_code == 200 and len(r_seg.json()["sentences"]) == 2
+
+    r_tok = client.post("/api/tokenize", json={"text": "ಕರ್ನಾಟಕದ ರಾಜಧಾನಿ ಬೆಂಗಳೂರು", "model": "chosen"})
+    assert r_tok.status_code == 200 and r_tok.json()["piece_count"] >= 3
+
+    r_ner = client.post("/api/ner", json={"text": "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಇಸ್ರೋ ಸಭೆ ನಡೆಯಿತು.", "model": "gazetteer"})
+    assert r_ner.status_code == 200 and any(t["entity"] == "LOC" for t in r_ner.json()["tokens"])
